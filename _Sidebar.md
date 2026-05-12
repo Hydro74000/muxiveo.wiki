@@ -1,12 +1,60 @@
 # Navigation
 
 - [[Accueil|Home]]
+  - [Vue rapide](Home#vue-rapide)
 - [[Installation|Installation]]
+  - [Prérequis](Installation#prérequis)
+  - [Installation avec binaires](Installation#installation-avec-binaires-recommandée)
+  - [Cloner le dépôt](Installation#cloner-le-dépôt)
+  - [Installer les dépendances et les outils](Installation#installer-les-dépendances-et-les-outils)
+  - [Lancer l'application](Installation#lancer-lapplication)
+  - [Installation via Homebrew](Installation#installation-via-homebrew)
 - [[Interface et usage|Interface-et-usage]]
+  - [Tableau de bord](Interface-et-usage#tableau-de-bord)
+  - [Conteneur & Encodage](Interface-et-usage#conteneur--encodage)
+  - [Fusion DoVi / HDR10+](Interface-et-usage#fusion-dovi--hdr10)
+  - [Paramètres](Interface-et-usage#paramètres)
 - [[Profils|Profils]]
+  - [Profils décisionnels](Profils#profils-décisionnels)
+  - [Éditeur low-code](Profils#éditeur-low-code)
+  - [Comprendre une règle](Profils#comprendre-une-règle)
+  - [Portée des règles](Profils#portée-des-règles)
+  - [Écriture et conflits](Profils#écriture-et-conflits)
+  - [Ordonner les pistes](Profils#ordonner-les-pistes)
+  - [Keywords](Profils#keywords)
+  - [Variables](Profils#variables)
+  - [Application](Profils#application)
+  - [Exact jobs](Profils#exact-jobs)
 - [[Thèmes et localisation|Themes-et-localisation]]
+  - [Thèmes](Themes-et-localisation#thèmes)
+  - [Localisation](Themes-et-localisation#localisation)
 - [[Configuration|Configuration]]
+  - [Priorité des réglages](Configuration#priorité-des-réglages)
+  - [Paramètres principaux](Configuration#paramètres-principaux)
+  - [Buffer RAM](Configuration#buffer-ram)
+  - [Outils configurables](Configuration#outils-configurables)
 - [[Workflows|Workflows]]
+  - [Conteneur & Encodage](Workflows#conteneur--encodage--routage-global)
+  - [Backend remux ffmpeg](Workflows#backend-remux-ffmpeg--branches-internes)
+  - [Encode workflow](Workflows#encode-workflow--branches-internes)
+  - [Fusion DoVi / HDR10+](Workflows#fusion-dovi--hdr10)
+  - [Inspection d'un fichier](Workflows#inspection-dun-fichier-ffprobe--mediainfo)
 - [[CLI headless|CLI-headless]]
+  - [Lancement](CLI-headless#lancement)
+  - [Commandes](CLI-headless#commandes)
+  - [Contrat JSON](CLI-headless#contrat-json)
+    - [sources](CLI-headless#sources)
+    - [decision-profile](CLI-headless#decision-profile)
+    - [tracks](CLI-headless#tracks)
+    - [track_order](CLI-headless#track_order)
+    - [chapters](CLI-headless#chapters)
+    - [tmdb](CLI-headless#tmdb)
+    - [batch](CLI-headless#batch)
+    - [output_template](CLI-headless#output_template--composer-le-nom-de-sortie)
+  - [Sorties JSON](CLI-headless#sorties-json-de-validation-et-preview)
+  - [Verbosité](CLI-headless#verbosité)
+  - [Codes retour](CLI-headless#codes-retour)
+  - [Batch JSON Lines](CLI-headless#batch-json-lines)
 - [[Outils externes|Outils-externes]]
 - [[Troubleshooting windows|Troubleshooting-windows]]
+  - [Windows Security / Controlled Folder Access](Troubleshooting-windows#windows-security--controlled-folder-access)
