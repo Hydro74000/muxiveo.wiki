@@ -1,4 +1,4 @@
-# Windows - Version EXE
+# Troubleshooting windows
 
 Cette notice ne concerne que les lancement depuis Mediarecode.exe
 

@@ -22,8 +22,6 @@ Cette documentation correspond à **Mediarecode v2.2.0**.
 ## Navigation
 
 - [[Installation]]
-- [[Windows - Version EXE|Windows-Version-EXE]]
-- [[Distribution]]
 - [[Interface et usage|Interface-et-usage]]
 - [[Profils]]
 - [[Thèmes et localisation|Themes-et-localisation]]
@@ -31,3 +29,4 @@ Cette documentation correspond à **Mediarecode v2.2.0**.
 - [[Workflows]]
 - [[CLI headless|CLI-headless]]
 - [[Outils externes|Outils-externes]]
+- [[Troubleshooting windows|Troubleshooting-windows]]
