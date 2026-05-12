@@ -1,0 +1,490 @@
+# CLI headless
+
+`mediarecode-cli` est le point d'entree headless de Mediarecode. Il ne lance pas l'interface graphique et reste strictement non interactif.
+
+## Lancement
+
+```bash
+python3 mediarecode_cli.py --help
+./mediarecode-cli --help
+```
+
+Dans les builds packages, le CLI utilise le même bundle que l'application GUI :
+
+- Linux/AppImage : entrée `mediarecode-cli` à côté de `mediarecode`;
+- Windows : entrée `mediarecode-cli.exe`;
+- macOS : entrée `mediarecode-cli` dans `Mediarecode.app/Contents/MacOS/`;
+- fallback commun : `mediarecode --cli ...`.
+
+## Commandes
+
+| Commande | Role |
+|---|---|
+| `inspect` | inspecte une source et sort du JSON |
+| `inspect --config-template` | genere un template JSON de depart |
+| `schema` | affiche le schéma JSON public du contrat CLI |
+| `validate` | valide un job/template sans executer ffmpeg |
+| `preview` | affiche la commande ffmpeg prevue |
+| `remux` | execute un remux headless |
+| `batch` | applique un template a plusieurs jobs |
+| `validate --profile` | valide un `decision-profile`, ou son application si `-i` est fourni |
+| `preview --profile` | applique un profil en dry preview JSON/commande |
+| `run/remux --profile` | applique un profil et remuxe |
+| `batch --profile` | applique un profil a un dossier |
+
+Exemples :
+
+```bash
+mediarecode-cli inspect source.mkv
+mediarecode-cli inspect source.mkv --config-template --output sortie.mkv
+mediarecode-cli schema --output mediarecode-cli.schema.json
+mediarecode-cli schema --version decision-profile
+mediarecode-cli preview --config docs/cli/middle.json
+mediarecode-cli preview --config docs/cli/middle.json --json
+mediarecode-cli validate --config docs/cli/middle.json --json
+mediarecode-cli remux -i source.mkv -o sortie.mkv
+mediarecode-cli remux --config docs/cli/middle.json --dry-run
+mediarecode-cli batch --template docs/cli/complexe-toutes-options-template.json --batch docs/cli/complexe-toutes-options-batch.json --force
+mediarecode-cli batch --template template.json --batch batch.json --dry-run --log-format jsonl
+mediarecode-cli batch --template template.json --batch batch.json --summary summary.json
+mediarecode-cli batch --template exact-job.json --input-dir "Serie/Saison 01" --output-dir "out/Saison 01" --dry-run
+mediarecode-cli batch --template exact-job.json --input-dir "Serie" --recursive --include "*.mkv" --exclude "*sample*" --output-dir "out"
+mediarecode-cli batch --template exact-job.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb
+mediarecode-cli batch --template exact-job.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb \
+    --output-template "{title}.S{season}E{episode}.{episode_title}-{group}"
+mediarecode-cli preview --profile profil.json -i source.mkv --json
+mediarecode-cli run --profile profil.json -i source.mkv -o sortie.mkv
+mediarecode-cli batch --profile profil.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb --dry-run
+```
+
+## Contrat JSON
+
+Les deux contrats publics principaux sont :
+
+- `kind: "exact-job", version: 1` pour un traitement strict;
+- `kind: "decision-profile", version: 1` pour l'automapping low-code.
+
+Le schéma peut être exporté avec `mediarecode-cli schema`.
+
+Job minimal :
+
+```json
+{
+  "version": 1,
+  "kind": "exact-job",
+  "sources": [
+    {"path": "source.mkv"}
+  ],
+  "output": "sortie.mkv"
+}
+```
+
+### `sources`
+
+Chaque source peut etre une chaine ou un objet :
+
+```json
+{
+  "path": "source.mkv",
+  "attachments": "none",
+  "copy_tags": false
+}
+```
+
+`attachments` accepte :
+
+- `"none"` ou `false`;
+- `"all"` ou `true`;
+- une liste de noms ou indices.
+
+### `decision-profile`
+
+Un profil décisionnel ne contient ni source ni sortie. Il décrit des règles
+réutilisables :
+
+```json
+{
+  "version": 1,
+  "kind": "decision-profile",
+  "name": "VF + VO",
+  "variables": {
+    "codec_names": {
+      "EAC3": "DDP",
+      "AC3": "Dolby Digital"
+    }
+  },
+  "groups": [
+    {"id": "audio", "label": "Audio", "enabled": true, "priority": 200}
+  ],
+  "rules": [
+    {
+      "id": "rename_fr",
+      "label": "Renommer VF",
+      "group_id": "audio",
+      "priority": 100,
+      "write_mode": "priority",
+      "scope": "all",
+      "match": {
+        "all": [
+          {"field": "type", "op": "is", "value": "audio"},
+          {"field": "language", "op": "is", "value": "fr-FR"}
+        ]
+      },
+      "actions": [
+        {"type": "set_enabled", "value": true},
+        {"type": "set_title", "pattern": "{lang_name} {codec} {channels} {audio_object}"}
+      ]
+    }
+  ]
+}
+```
+
+`write_mode` définit ce qui se passe si plusieurs règles écrivent le même champ :
+
+- `"priority"` : la plus forte priorité gagne; une priorité égale reste un conflit;
+- `"override"` : cette règle remplace une valeur déjà proposée;
+- `"add"` : cette règle complète sans écraser; pour un titre, le fragment est ajouté.
+
+Commandes :
+
+```bash
+mediarecode-cli validate --profile profil.json
+mediarecode-cli preview --profile profil.json -i source.mkv --json
+mediarecode-cli run --profile profil.json -i source.mkv -o sortie.mkv
+mediarecode-cli batch --profile profil.json --input-dir "Serie" --recursive --output-dir "out"
+```
+
+`--profile` accepte soit un chemin complet, soit le nom d'un profil enregistré
+dans `<dossier de config Mediarecode>/profiles/decision/`. L'extension `.json`
+est optionnelle : `--profile BestOfAll` cherchera aussi `BestOfAll.json`.
+
+Keywords de renommage disponibles :
+
+```text
+{type} {source_index} {track_index}
+{language} {lang} {lang_name}
+{title} {source_title}
+{codec} {codec_raw} {codec_name} {channels} {channel_layout} {audio_object} {atmos} {dtsx}
+{resolution} {hdr} {video_flags_hex}
+{flags} {flag_default} {flag_forced}
+{flag_hearing_impaired} {flag_visual_impaired}
+{flag_original} {flag_commentary}
+```
+
+Dans les patterns de titre, `variables.codec_names` s'applique à `{codec}` et
+`{codec_name}`. Pour forcer le codec technique brut, utilisez `{codec_raw}`.
+Dans les critères décisionnels, le champ `codec` reste technique.
+
+### `tracks`
+
+Les edits explicites modifient une piste ciblee par index ou par sélecteur :
+
+```json
+{
+  "tracks": [
+    {
+      "source": 0,
+      "id": 2,
+      "enabled": true,
+      "language": "fr-FR",
+      "title": "French EAC3 5.1 Atmos",
+      "flags": {"default": true},
+      "time_shift_ms": 0
+    }
+  ]
+}
+```
+
+### `track_order`
+
+`track_order` permet de fixer l'ordre de sortie apres filtrage. Chaque entree
+peut etre un objet ou un tableau court :
+
+```json
+{
+  "track_order": [
+    {"source": 0, "id": 0},
+    [0, 2]
+  ]
+}
+```
+
+Les erreurs de forme sont reportees avec le chemin exact, par exemple
+`track_order[1][1]`.
+
+### `chapters`
+
+```json
+{
+  "chapters": {
+    "source_index": 0,
+    "include_source": true,
+    "import": "chapters.ffmetadata",
+    "add": [
+      {"timestamp": "00:00:00.000", "chaptername": "Opening"}
+    ]
+  }
+}
+```
+
+Imports acceptes :
+
+- JSON avec `chapters` ou `entries`;
+- ffmetadata;
+- OGM simple.
+
+### `tmdb`
+
+TMDB est opt-in. Aucun appel reseau n'est fait si `tmdb` est absent ou faux.
+
+```json
+{
+  "tmdb": {
+    "enabled": true,
+    "kind": "tv",
+    "query": "Series",
+    "season": "1",
+    "episode": "1",
+    "language": "fr-FR"
+  }
+}
+```
+
+Si `id` ou `tmdb_id` est present, cet ID est utilise. Sinon, le premier resultat de recherche est retenu.
+
+En CLI, `--auto-tmdb` active la recherche TMDB sans modifier le JSON. La
+requête est déduite du nom de fichier, le premier résultat est retenu, et
+Mediarecode détecte automatiquement `S01E02` ou `01x02` pour renseigner saison
+et épisode. `--tmdb` reste disponible comme alias historique.
+
+Options utiles :
+
+| Option | Effet |
+|--------|-------|
+| `--auto-tmdb` | cherche TMDB et applique tags + titre conteneur + cover |
+| `--tmdb-id ID` | utilise un ID TMDB précis au lieu de choisir le premier résultat |
+| `--tmdb-apikey KEY` | surcharge la clé API TMDB (priorité sur la config Mediarecode et le JSON job) |
+| `--no-cover` | applique les tags TMDB mais n'ajoute pas la cover |
+| `--no-attach` | n'inclut aucun attachment source, aucun extra attachment, ni cover TMDB |
+
+Sans `--tmdb-apikey`, la clé est lue dans `~/.config/mediarecode/Mediarecode.conf`
+(`metadata/tmdb_api_key` ou `tmdb_bearer_token`). À défaut, la variable
+d'environnement `MEDIARECODE_TMDB_BEARER_TOKEN` puis un token Bearer embarqué
+servent de repli (parité GUI), donc `--auto-tmdb` fonctionne sans configuration
+préalable.
+
+Exemple batch :
+
+```bash
+mediarecode-cli batch \
+  --template exact-job.json \
+  --input-dir "Serie" \
+  --recursive \
+  --output-dir "out" \
+  --auto-tmdb
+```
+
+Avec un profil décisionnel :
+
+```bash
+mediarecode-cli batch \
+  --profile BestOfAll \
+  --input-dir "Serie" \
+  --recursive \
+  --output-dir "out" \
+  --auto-tmdb \
+  --no-cover
+```
+
+### `batch`
+
+Le batch fusionne chaque job avec le template :
+
+```json
+{
+  "jobs": [
+    {
+      "sources": [{"path": "S01E01.mkv"}],
+      "output": "S01E01.remux.mkv",
+      "tmdb": {"episode": "1"}
+    }
+  ]
+}
+```
+
+Le fichier batch est valide avant le premier job. Les entrees de `jobs` ou
+`inputs` doivent etre des objets job ou des chemins string.
+
+Le batch peut aussi créer les jobs depuis un dossier :
+
+```bash
+mediarecode-cli batch \
+  --template exact-job.json \
+  --input-dir "Serie" \
+  --recursive \
+  --output-dir "out" \
+  --dry-run
+```
+
+Dans ce mode, chaque fichier vidéo/conteneur compatible devient un job. Les
+fichiers audio seuls et sous-titres seuls sont ignorés. Le parcours des
+sous-dossiers est activé uniquement avec `--recursive`.
+
+Filtres disponibles :
+
+| Option | Effet |
+|--------|-------|
+| `--input-dir DIR` | ajoute un dossier à scanner ; option répétable |
+| `--recursive` | inclut les sous-dossiers |
+| `--include GLOB` | limite les fichiers retenus ; option répétable |
+| `--exclude GLOB` | ignore les fichiers correspondants ; option répétable |
+| `--output-dir DIR` | génère les sorties en `.mkv` sous ce dossier |
+
+Avec `--recursive` et `--output-dir`, l'arborescence relative est conservée :
+
+```text
+Serie/Saison 01/E01.mkv  ->  out/Saison 01/E01.mkv
+Serie/Saison 02/E01.mkv  ->  out/Saison 02/E01.mkv
+```
+
+`--batch FILE` ne se mélange pas avec `-i/--input` ou `--input-dir` : utilisez
+soit le batch JSON, soit le mode direct.
+
+### `output_template` — composer le nom de sortie
+
+`--output-template` (ou le champ JSON `output_template`) permet de composer le
+nom du fichier de sortie à partir de placeholders alimentés par TMDB et par
+parsing du nom de fichier source. L'option est disponible sur toutes les
+sous-commandes.
+
+```bash
+mediarecode-cli batch \
+  --template exact-job.json \
+  --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb \
+  --output-template "{title}.S{season}E{episode}.{episode_title}.{year}-{group}"
+
+mediarecode-cli batch \
+  --profile BestOfAll --input-dir "Films" --output-dir "out" \
+  --output-template "{source_name}.remux"
+```
+
+Tokens disponibles :
+
+| Token | Source | Exemple |
+|---|---|---|
+| `{source_name}` | nom du fichier source sans extension | `Devil.May.Cry.2025.S01E02.MULTi.1080p.WEB.x264` |
+| `{title}` | titre TMDB (film ou série) | `Devil May Cry` |
+| `{year}` | année TMDB | `2025` |
+| `{episode_title}` | titre d'épisode TMDB | `Pilote` |
+| `{season}` | saison zero-paddée 2 chiffres | `01` |
+| `{episode}` | épisode zero-paddé 2 chiffres | `02` |
+| `{season_num}` | saison brute (int) — combinable `:03d` | `1` |
+| `{episode_num}` | épisode brut (int) | `2` |
+| `{season_episode}` | code combiné style scene | `S01E02` |
+| `{group}` | tag de release extrait du nom source | `RARBG`, `NTb` |
+
+Règles :
+
+- **Priorité** : `--output / -o` explicite > `--output-template` (rendu) > `output` direct (job/JSON).
+- **Texte libre** mélangeable avec les tokens : `"{title}.{year}.texte libre.{group}"`.
+- **Tokens inconnus** rendent une chaîne vide (pas d'erreur).
+- **Extension** : si le template ne se termine pas par une extension vidéo connue
+  (`.mkv`, `.mp4`, `.m4v`, `.mov`, `.avi`, `.webm`, `.mka`, `.m4a`, `.ts`, `.m2ts`),
+  `.mkv` est ajouté automatiquement.
+- **Sanitization** : les caractères interdits filesystem (`/ \ : * ? " < > |`)
+  présents dans les valeurs de tokens sont remplacés par `.`.
+- **Batch + `--output-dir`** : le template est résolu dans `--output-dir`. Si le
+  template ne discrimine pas deux sources (collision de sortie rendue), une erreur
+  explicite est levée et le batch s'arrête (sauf `--continue-on-error`).
+- **Sans TMDB** : `{source_name}` et `{group}` restent utilisables ; les tokens
+  TMDB rendent vide.
+
+Le champ peut également être posé dans le JSON job :
+
+```json
+{
+  "version": 1,
+  "kind": "exact-job",
+  "sources": [{"path": "S01E02.mkv"}],
+  "output_template": "{title}.S{season}E{episode}.{episode_title}-{group}",
+  "tmdb": {"enabled": true}
+}
+```
+
+`--output-template` en ligne de commande surcharge la valeur JSON.
+
+Avec `--summary FILE`, le batch ecrit un rapport JSON final :
+
+```json
+{
+  "total": 1,
+  "successes": 1,
+  "failures": 0,
+  "exit_code": 0,
+  "jobs": [
+    {
+      "job_index": 0,
+      "input": "S01E01.mkv",
+      "output": "S01E01.remux.mkv",
+      "status": "success",
+      "exit_code": 0
+    }
+  ]
+}
+```
+
+### Sorties JSON de validation et preview
+
+`validate --json` et `preview --json` gardent les mêmes codes retour que les
+commandes texte, mais ecrivent un objet JSON sur stdout.
+
+Exemple `preview --json` :
+
+```json
+{
+  "valid": true,
+  "errors": [],
+  "output": "sortie.mkv",
+  "sources": [{"index": 0, "path": "source.mkv"}],
+  "track_order": [{"source": 0, "id": 0}],
+  "command": ["ffmpeg", "-hide_banner", "..."],
+  "command_text": "ffmpeg \\\n    -hide_banner \\\n    ..."
+}
+```
+
+## Verbosité
+
+Par défaut, la sortie brute de ffmpeg (lignes `frame=`, `fps=`, `bitrate=`,
+`time=` …) n'est **pas** affichée — seuls les évènements de workflow (début
+d'étape, fin de tâche, erreurs) le sont. Pour suivre la progression ffmpeg en
+direct, ajouter `--verbose` :
+
+```bash
+mediarecode-cli remux -i source.mkv -o sortie.mkv --verbose
+mediarecode-cli batch --template t.json --input-dir Serie --output-dir out --verbose
+```
+
+`--verbose` s'applique à toutes les sous-commandes (`remux`, `run`, `batch`,
+`profile apply`, `profile batch`).
+
+## Codes retour
+
+| Code | Signification |
+|---:|---|
+| 0 | succes |
+| 2 | arguments, JSON ou contrat invalide |
+| 3 | validation metier echouee |
+| 4 | outil externe introuvable |
+| 5 | sortie existante sans `--force` |
+| 6 | echec workflow |
+| 7 | batch partiellement echoue |
+
+## Batch JSON Lines
+
+Avec `--log-format jsonl`, le batch emet des evenements structurés :
+
+```json
+{"level":"info","message":"Batch job 1 demarre","event":"batch_job","job_index":0,"input":"S01E01.mkv","output":"S01E01.remux.mkv","status":"started"}
+{"level":"info","message":"Batch job 1 termine","event":"batch_job","job_index":0,"input":"S01E01.mkv","output":"S01E01.remux.mkv","status":"success"}
+{"level":"info","message":"Batch termine : 1/1 succes.","event":"batch_summary","total":1,"failures":0}
+```
