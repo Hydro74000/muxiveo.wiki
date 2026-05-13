@@ -35,15 +35,15 @@ Les profils GUI sont enregistrés ici :
 <dossier de config Mediarecode>/profiles/decision/
 ```
 
-## Sous-chapitres
+## Pour aller plus loin
 
-| Page | Contenu |
+| Page | Ce que vous y trouverez |
 |---|---|
-| [[Éditeur et règles|Profils-editeur-et-regles]] | Anatomie d'une règle, portée `best` / `first` / `all`, priorités, conflits, ordre |
-| [[Critères et expressions|Profils-criteres-expressions]] | Critères obligatoires/préférés, mini-syntaxe `&`, `|`, parenthèses, guillemets et échappements |
-| [[Actions et keywords|Profils-actions-keywords]] | Actions disponibles, patterns de titres, liste des keywords et templates de sortie |
-| [[Aliases et langues|Profils-aliases-langues]] | Aliases génériques/ciblés, compatibilité `codec_names`, rendu régionalisé de `{lang_name}` |
-| [[CLI et JSON|Profils-cli-json]] | Utilisation des profils avec `mediarecode-cli`, `python3 main.py --cli`, exemples JSON |
+| [Éditeur et règles](Profils-editeur-et-regles) | Anatomie d'une règle, portée `best` / `first` / `all`, priorités, conflits, ordre |
+| [Critères et expressions](Profils-criteres-expressions) | Critères obligatoires/préférés, mini-syntaxe `&`, `|`, parenthèses, guillemets et échappements |
+| [Actions et keywords](Profils-actions-keywords) | Actions disponibles, patterns de titres, liste des keywords et templates de sortie |
+| [Aliases et langues](Profils-aliases-langues) | Aliases génériques/ciblés, compatibilité `codec_names`, rendu régionalisé de `{lang_name}` |
+| [CLI et JSON](Profils-cli-json) | Utilisation des profils avec `mediarecode-cli`, `python3 main.py --cli`, exemples JSON |
 
 ## Exemple express
 
