@@ -15,16 +15,12 @@
   - [Fusion DoVi / HDR10+](Interface-et-usage#fusion-dovi--hdr10)
   - [Paramètres](Interface-et-usage#paramètres)
 - [[Profils|Profils]]
-  - [Profils décisionnels](Profils#profils-décisionnels)
-  - [Éditeur low-code](Profils#éditeur-low-code)
-  - [Comprendre une règle](Profils#comprendre-une-règle)
-  - [Portée des règles](Profils#portée-des-règles)
-  - [Écriture et conflits](Profils#écriture-et-conflits)
-  - [Ordonner les pistes](Profils#ordonner-les-pistes)
-  - [Keywords](Profils#keywords)
-  - [Variables](Profils#variables)
-  - [Application](Profils#application)
-  - [Exact jobs](Profils#exact-jobs)
+  - [[Vue d'ensemble|Profils]]
+  - [[Éditeur et règles|Profils-editeur-et-regles]]
+  - [[Critères et expressions|Profils-criteres-expressions]]
+  - [[Actions et keywords|Profils-actions-keywords]]
+  - [[Aliases et langues|Profils-aliases-langues]]
+  - [[CLI et JSON|Profils-cli-json]]
 - [[Thèmes et localisation|Themes-et-localisation]]
   - [Thèmes](Themes-et-localisation#thèmes)
   - [Localisation](Themes-et-localisation#localisation)

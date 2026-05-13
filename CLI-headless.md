@@ -1,11 +1,12 @@
 # CLI headless
 
-`mediarecode-cli` est le point d'entree headless de Mediarecode. Il ne lance pas l'interface graphique et reste strictement non interactif.
+`mediarecode-cli` est le point d'entrée headless de Mediarecode. Il ne lance
+pas l'interface graphique et reste strictement non interactif.
 
 ## Lancement
 
 ```bash
-python3 mediarecode_cli.py --help
+python3 main.py --cli --help
 ./mediarecode-cli --help
 ```
 
@@ -16,21 +17,24 @@ Dans les builds packages, le CLI utilise le même bundle que l'application GUI :
 - macOS : entrée `mediarecode-cli` dans `Mediarecode.app/Contents/MacOS/`;
 - fallback commun : `mediarecode --cli ...`.
 
+Depuis les sources, `python3 main.py --cli ...` lance le CLI avant toute
+initialisation Qt.
+
 ## Commandes
 
-| Commande | Role |
+| Commande | Rôle |
 |---|---|
 | `inspect` | inspecte une source et sort du JSON |
-| `inspect --config-template` | genere un template JSON de depart |
+| `inspect --config-template` | génère un template JSON de départ |
 | `schema` | affiche le schéma JSON public du contrat CLI |
-| `validate` | valide un job/template sans executer ffmpeg |
-| `preview` | affiche la commande ffmpeg prevue |
-| `remux` | execute un remux headless |
-| `batch` | applique un template a plusieurs jobs |
+| `validate` | valide un job/template sans exécuter ffmpeg |
+| `preview` | affiche la commande ffmpeg prévue |
+| `remux` | exécute un remux headless |
+| `batch` | applique un template à plusieurs jobs |
 | `validate --profile` | valide un `decision-profile`, ou son application si `-i` est fourni |
 | `preview --profile` | applique un profil en dry preview JSON/commande |
 | `run/remux --profile` | applique un profil et remuxe |
-| `batch --profile` | applique un profil a un dossier |
+| `batch --profile` | applique un profil à un dossier |
 
 Exemples :
 
@@ -108,9 +112,14 @@ réutilisables :
   "kind": "decision-profile",
   "name": "VF + VO",
   "variables": {
-    "codec_names": {
-      "EAC3": "DDP",
-      "AC3": "Dolby Digital"
+    "aliases": {
+      "*": {
+        "EAC3": "DDP",
+        "AC3": "Dolby Digital"
+      },
+      "lang_name": {
+        "French": "Français"
+      }
     }
   },
   "groups": [
@@ -127,7 +136,8 @@ réutilisables :
       "match": {
         "all": [
           {"field": "type", "op": "is", "value": "audio"},
-          {"field": "language", "op": "is", "value": "fr-FR"}
+          {"field": "language", "op": "is", "value": "fr-FR"},
+          {"field": "source_title", "op": "contains", "expr": "VFQ | VFF", "required": false}
         ]
       },
       "actions": [
@@ -144,6 +154,28 @@ réutilisables :
 - `"priority"` : la plus forte priorité gagne; une priorité égale reste un conflit;
 - `"override"` : cette règle remplace une valeur déjà proposée;
 - `"add"` : cette règle complète sans écraser; pour un titre, le fragment est ajouté.
+
+Les conditions peuvent utiliser soit `value`, soit `expr`. `expr` accepte la
+même syntaxe que l'éditeur de profils :
+
+```json
+{"field": "source_title", "op": "contains", "expr": "(VFQ | VFF) & Forced"}
+```
+
+Dans une expression :
+
+- `&` signifie AND ;
+- `|` signifie OR ;
+- les parenthèses fixent la priorité ;
+- les guillemets et l'échappement permettent de chercher un opérateur comme
+  texte réel ;
+- les atoms `{atmos}` ou `{dtsx}` ciblent les keywords booléens correspondants.
+
+Une condition qui contient à la fois `value` et `expr` est invalide.
+
+Le chapitre [[Profils - CLI et JSON|Profils-cli-json]] détaille les profils en
+CLI. La syntaxe complète des critères est décrite dans
+[[Profils - Critères et expressions|Profils-criteres-expressions]].
 
 Commandes :
 
@@ -162,18 +194,50 @@ Keywords de renommage disponibles :
 
 ```text
 {type} {source_index} {track_index}
-{language} {lang} {lang_name}
+{language} {lang} {lang_name} {source_language}
 {title} {source_title}
 {codec} {codec_raw} {codec_name} {channels} {channel_layout} {audio_object} {atmos} {dtsx}
-{resolution} {hdr} {video_flags_hex}
-{flags} {flag_default} {flag_forced}
+{resolution} {width} {height} {hdr} {video_flags_hex}
+{video_hdr} {video_hdr10} {video_hdr10plus}
+{video_dolby_vision} {video_hlg} {video_sdr}
+{flags} {flag_enabled} {flag_default} {flag_forced}
 {flag_hearing_impaired} {flag_visual_impaired}
 {flag_original} {flag_commentary}
+{track_tags}
 ```
 
-Dans les patterns de titre, `variables.codec_names` s'applique à `{codec}` et
-`{codec_name}`. Pour forcer le codec technique brut, utilisez `{codec_raw}`.
-Dans les critères décisionnels, le champ `codec` reste technique.
+`variables.aliases` remplace les valeurs au rendu des patterns de titre et des
+templates de sortie :
+
+```json
+{
+  "variables": {
+    "aliases": {
+      "*": {"EAC3": "DDP"},
+      "lang_name": {"French": "Français"}
+    }
+  }
+}
+```
+
+- `*` est global ;
+- `lang_name`, `codec`, `codec_name`, etc. ciblent un keyword précis ;
+- priorité : alias ciblé > alias global > valeur originale ;
+- les aliases n'affectent pas les critères décisionnels.
+
+`variables.codec_names` reste lu pour compatibilité avec les anciens profils,
+mais les nouveaux profils doivent utiliser `variables.aliases`. Pour forcer le
+codec technique brut, utilisez `{codec_raw}`.
+
+`{lang_name}` masque la région pour la variante d'origine et la conserve entre
+parenthèses pour les variantes régionales non standard :
+
+| Langue | `{lang_name}` |
+|---|---|
+| `fr-FR` | `French` |
+| `fr-CA` | `French (Canada)` |
+| `pt-PT` | `Portuguese` |
+| `pt-BR` | `Portuguese (Brazil)` |
 
 ### `tracks`
 
@@ -382,6 +446,20 @@ Tokens disponibles :
 | `{episode_num}` | épisode brut (int) | `2` |
 | `{season_episode}` | code combiné style scene | `S01E02` |
 | `{group}` | tag de release extrait du nom source | `RARBG`, `NTb` |
+
+Avec un profil décisionnel, les keywords de pistes peuvent aussi être rendus
+dans le nom de sortie avec un préfixe de groupe :
+
+```text
+{audio-lang:all}
+{sub-lang:all}
+{audio-codec-release:best}
+{video-resolution:best}
+```
+
+Par défaut, ces keywords utilisent les pistes finales activées. `--output-all`
+force les keywords pistes à lister toutes les valeurs trouvées. Les aliases du
+profil s'appliquent aussi à ce rendu.
 
 Règles :
 

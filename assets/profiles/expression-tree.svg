@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 320" role="img" aria-labelledby="title desc">
+  <title id="title">Expression de critere en arbre logique</title>
+  <desc id="desc">L'expression VFQ ou VFF puis Forced devient un arbre AND avec un sous-arbre OR.</desc>
+  <rect width="920" height="320" rx="14" fill="#f7fbf8"/>
+  <g font-family="Inter, Segoe UI, Arial, sans-serif">
+    <rect x="72" y="40" width="776" height="52" rx="12" fill="#ffffff" stroke="#cad7ce"/>
+    <text x="460" y="73" text-anchor="middle" font-size="18" font-weight="700" fill="#1f2933">(VFQ | VFF) &amp; Forced</text>
+
+    <rect x="386" y="122" width="148" height="48" rx="12" fill="#284b63"/>
+    <text x="460" y="153" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">AND</text>
+
+    <rect x="220" y="220" width="148" height="48" rx="12" fill="#4f7cac"/>
+    <text x="294" y="251" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">OR</text>
+
+    <rect x="552" y="220" width="148" height="48" rx="12" fill="#ffffff" stroke="#b7c7b9"/>
+    <text x="626" y="250" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2933">Forced</text>
+
+    <rect x="124" y="132" width="104" height="42" rx="10" fill="#ffffff" stroke="#b7c7b9"/>
+    <text x="176" y="158" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2933">VFQ</text>
+
+    <rect x="360" y="132" width="104" height="42" rx="10" fill="#ffffff" stroke="#b7c7b9" opacity="0"/>
+
+    <rect x="360" y="276" width="104" height="42" rx="10" fill="#ffffff" stroke="#b7c7b9"/>
+    <text x="412" y="302" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2933">VFF</text>
+  </g>
+  <g fill="none" stroke="#64756a" stroke-width="2.4">
+    <path d="M460 170 V194 Q460 204 450 204 H304 Q294 204 294 220"/>
+    <path d="M460 170 V194 Q460 204 470 204 H616 Q626 204 626 220"/>
+    <path d="M294 220 V194 Q294 184 284 184 H186 Q176 184 176 174"/>
+    <path d="M294 268 V286 Q294 296 304 296 H360"/>
+  </g>
+  <text x="460" y="108" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#52606d">Parentheses d'abord, puis AND, puis OR</text>
+</svg>

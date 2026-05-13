@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 300" role="img" aria-labelledby="title desc">
+  <title id="title">Aliases appliques au rendu des keywords</title>
+  <desc id="desc">Les valeurs techniques alimentent les keywords, puis les aliases changent seulement le rendu final.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#52606d" />
+    </marker>
+  </defs>
+  <rect width="920" height="300" rx="14" fill="#f8f8fb"/>
+  <g font-family="Inter, Segoe UI, Arial, sans-serif">
+    <rect x="44" y="72" width="210" height="118" rx="12" fill="#ffffff" stroke="#d5d8e2"/>
+    <text x="149" y="102" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2933">Valeurs source</text>
+    <text x="149" y="132" text-anchor="middle" font-size="13" fill="#52606d">language = fr-FR</text>
+    <text x="149" y="154" text-anchor="middle" font-size="13" fill="#52606d">codec = EAC3</text>
+
+    <rect x="356" y="72" width="208" height="118" rx="12" fill="#ffffff" stroke="#d5d8e2"/>
+    <text x="460" y="102" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2933">Keywords</text>
+    <text x="460" y="132" text-anchor="middle" font-size="13" fill="#52606d">{lang_name} = French</text>
+    <text x="460" y="154" text-anchor="middle" font-size="13" fill="#52606d">{codec} = EAC3</text>
+
+    <rect x="666" y="72" width="210" height="118" rx="12" fill="#ffffff" stroke="#d5d8e2"/>
+    <text x="771" y="102" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2933">Aliases</text>
+    <text x="771" y="132" text-anchor="middle" font-size="13" fill="#52606d">lang_name:French=Francais</text>
+    <text x="771" y="154" text-anchor="middle" font-size="13" fill="#52606d">EAC3=DDP</text>
+
+    <rect x="280" y="226" width="360" height="48" rx="14" fill="#273a4e"/>
+    <text x="460" y="256" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">Francais DDP 5.1</text>
+  </g>
+  <g fill="none" stroke="#52606d" stroke-width="2.4" marker-end="url(#arrow)">
+    <path d="M258 131 H350"/>
+    <path d="M568 131 H660"/>
+    <path d="M771 190 C771 232 646 250 644 250"/>
+    <path d="M460 190 V220"/>
+  </g>
+  <text x="460" y="36" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#52606d">Les aliases changent le rendu, pas le matching.</text>
+</svg>

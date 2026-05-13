@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 320" role="img" aria-labelledby="title desc">
+  <title id="title">Anatomie d'une regle de profil</title>
+  <desc id="desc">Une regle combine criteres, portee, actions et priorite.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#52606d" />
+    </marker>
+  </defs>
+  <rect width="920" height="320" rx="14" fill="#fbfaf6"/>
+  <rect x="42" y="42" width="836" height="72" rx="12" fill="#ffffff" stroke="#dad6cc"/>
+  <text x="460" y="72" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#1f2933">Une regle = detecter + choisir + ecrire</text>
+  <text x="460" y="98" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#5d6672">Les groupes et priorites determinent l'ordre d'evaluation.</text>
+
+  <g font-family="Inter, Segoe UI, Arial, sans-serif">
+    <rect x="58" y="160" width="190" height="96" rx="12" fill="#ffffff" stroke="#bfc9d4"/>
+    <text x="153" y="188" text-anchor="middle" font-size="16" font-weight="700" fill="#182433">Criteres</text>
+    <text x="153" y="214" text-anchor="middle" font-size="13" fill="#52606d">type, langue, codec</text>
+    <text x="153" y="235" text-anchor="middle" font-size="13" fill="#52606d">titre, flags, keywords</text>
+
+    <rect x="278" y="160" width="160" height="96" rx="12" fill="#ffffff" stroke="#bfc9d4"/>
+    <text x="358" y="188" text-anchor="middle" font-size="16" font-weight="700" fill="#182433">Portee</text>
+    <text x="358" y="214" text-anchor="middle" font-size="13" fill="#52606d">best</text>
+    <text x="358" y="235" text-anchor="middle" font-size="13" fill="#52606d">first / all</text>
+
+    <rect x="468" y="160" width="190" height="96" rx="12" fill="#ffffff" stroke="#bfc9d4"/>
+    <text x="563" y="188" text-anchor="middle" font-size="16" font-weight="700" fill="#182433">Actions</text>
+    <text x="563" y="214" text-anchor="middle" font-size="13" fill="#52606d">activer, titre</text>
+    <text x="563" y="235" text-anchor="middle" font-size="13" fill="#52606d">langue, flags, ordre</text>
+
+    <rect x="688" y="160" width="174" height="96" rx="12" fill="#ffffff" stroke="#bfc9d4"/>
+    <text x="775" y="188" text-anchor="middle" font-size="16" font-weight="700" fill="#182433">Ecriture</text>
+    <text x="775" y="214" text-anchor="middle" font-size="13" fill="#52606d">priorite</text>
+    <text x="775" y="235" text-anchor="middle" font-size="13" fill="#52606d">remplacer / completer</text>
+  </g>
+  <g fill="none" stroke="#52606d" stroke-width="2.4" marker-end="url(#arrow)">
+    <path d="M250 208 H272"/>
+    <path d="M440 208 H462"/>
+    <path d="M660 208 H682"/>
+  </g>
+  <g font-family="Inter, Segoe UI, Arial, sans-serif">
+    <rect x="334" y="276" width="252" height="28" rx="14" fill="#eaf2ff" stroke="#c7ddff"/>
+    <text x="460" y="295" text-anchor="middle" font-size="12" font-weight="700" fill="#23436b">La preview montre le resultat avant remux.</text>
+  </g>
+</svg>
