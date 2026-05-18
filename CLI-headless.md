@@ -12,7 +12,7 @@ python3 main.py --cli --help
 Dans les builds packages, il n'y a pas de binaire CLI séparé :
 
 - Linux/AppImage : `muxiveo --cli ...`;
-- Windows : `muxiveo.exe --cli ...`;
+- Windows : `Muxiveo.exe --cli ...`;
 - macOS : `muxiveo --cli ...` via le wrapper d'installation, ou `Muxiveo.app/Contents/MacOS/muxiveo --cli ...`.
 
 Depuis les sources, `./muxiveo --cli ...` ou `python3 main.py --cli ...` lance aussi le mode CLI sans initialiser l'interface graphique.
