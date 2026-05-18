@@ -2,6 +2,7 @@
 
 - [[Accueil|Home]]
   - [Vue rapide](Home#vue-rapide)
+  - [Fonctionnalités documentées](Home#fonctionnalités-documentées)
 - [[Installation|Installation]]
   - [Prérequis](Installation#prérequis)
   - [Installation avec binaires](Installation#installation-avec-binaires-recommandée)

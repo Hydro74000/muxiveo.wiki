@@ -1,13 +1,12 @@
 # Profils - Aliases et langues
 
-Les aliases changent le rendu des keywords dans les titres et templates de
-sortie. Ils ne changent pas les critères de matching.
+Les aliases changent le rendu des keywords dans les titres et templates de sortie. Ils ne changent pas les critères de matching.
 
 <img src="assets/profiles/aliases-rendering.svg" alt="Rendu des aliases sur les keywords" width="880">
 
-## Syntaxe dans l'éditeur
+## Syntaxe et rendu
 
-Le bouton **Aliases** accepte une ligne par remplacement :
+Un profil peut contenir des variables éditables. Le bouton **Aliases** de l'éditeur permet de définir des remplacements de rendu pour les keywords :
 
 ```text
 EAC3=DDP
@@ -16,75 +15,25 @@ lang_name:French=Français
 codec:TRUEHD=Dolby TrueHD
 ```
 
-| Forme | Effet |
-|---|---|
-| `EAC3=DDP` | alias global, utilisable par tous les keywords rendus |
-| `lang_name:French=Français` | alias ciblé sur le keyword `{lang_name}` |
-| `codec:TRUEHD=Dolby TrueHD` | alias ciblé sur `{codec}` |
+Ensuite :
 
-Priorité :
+- `EAC3=DDP` est un alias global, utilisable par tous les keywords rendus ;
+- `lang_name:French=Français` ne s'applique qu'au keyword `{lang_name}` ;
+- un alias ciblé gagne sur un alias global ;
+- les aliases sont insensibles à la casse et aux espaces de bord ;
+- les aliases changent le rendu des titres et templates de sortie, pas les critères de matching ;
+- `{codec_raw}` garde toujours le nom technique, par exemple `EAC3` ;
+- les anciens profils avec `variables.codec_names` restent lus pour compatibilité.
 
-```text
-alias ciblé > alias global > valeur originale
-```
-
-Le matching est insensible à la casse et aux espaces de bord. Il n'y a pas de
-remplacement récursif.
-
-## Format JSON
-
-Les nouveaux profils sauvegardent les aliases dans `variables.aliases` :
-
-```json
-{
-  "variables": {
-    "aliases": {
-      "*": {
-        "EAC3": "DDP",
-        "AC3": "Dolby Digital"
-      },
-      "lang_name": {
-        "French": "Français",
-        "French (Canada)": "Français canadien"
-      }
-    }
-  }
-}
-```
-
-`*` contient les aliases globaux. Les autres clés ciblent un keyword précis,
-par exemple `lang_name`, `codec` ou `codec_name`.
-
-Les anciens profils avec `variables.codec_names` restent lus pour compatibilité,
-mais les nouveaux profils doivent utiliser `variables.aliases`.
-
-## Rendu seulement
-
-Les aliases sont appliqués après la détection et après les critères.
-
-Exemple :
+Exemple de pattern :
 
 ```text
-Critère codec : EAC3
-Alias global  : EAC3=DDP
-Pattern titre : {lang_name} {codec} {channels}
-Résultat      : French DDP 5.1
+{lang_name} {codec} {channels}
 ```
 
-Le critère reste `EAC3`. Écrire `DDP` dans un critère de codec ne matchera pas
-une piste technique `EAC3`.
+Avec `EAC3=DDP`, le titre devient `French DDP 5.1`.
 
-Pour afficher le codec technique brut dans un titre, utilisez :
-
-```text
-{codec_raw}
-```
-
-## Rendu régionalisé de `{lang_name}`
-
-`{lang_name}` affiche le nom de langue sans région quand il s'agit de la
-variante d'origine. Les variantes régionales non standard gardent la région
-entre parenthèses.
+Le keyword `{lang_name}` affiche le nom de langue sans région quand il s'agit de la variante d'origine, et garde la région entre parenthèses pour les variantes non standard :
 
 | Langue | `{lang_name}` |
 |---|---|
@@ -93,34 +42,44 @@ entre parenthèses.
 | `pt-PT` | `Portuguese` |
 | `pt-BR` | `Portuguese (Brazil)` |
 
-Les aliases ciblés peuvent ensuite remplacer ce rendu :
+Une action de titre peut utiliser un pattern :
 
 ```text
-lang_name:French=Français
-lang_name:French (Canada)=Français canadien
-lang_name:Portuguese (Brazil)=Portugais brésilien
+{lang_name} {codec} {channels} {audio_object}
 ```
 
-## Exemple complet
+Exemples :
 
-Aliases :
+- `VF {codec} {channels}` -> `VF DDP 5.1` si `EAC3=DDP`, sinon `VF EAC3 5.1`
+- `{lang_name} {codec} {channels} {flag_forced}` -> `French PGS Forced`
+- `{lang_name} {codec_raw} {channels} {audio_object}` -> `French EAC3 5.1 Atmos`
+
+Si une valeur manque, Muxiveo l'omet et nettoie les espaces ou séparateurs inutiles.
+
+Keywords disponibles au premier lot :
 
 ```text
-EAC3=DDP
-lang_name:French=Français
-lang_name:French (Canada)=Français canadien
+{type} {source_index} {track_index}
+{language} {lang} {lang_name} {source_language}
+{title} {source_title}
+{codec} {codec_raw} {codec_name} {channels} {channel_layout} {audio_object}
+{atmos} {dtsx} {codec_atmos} {codec_dtsx}
+{resolution} {width} {height} {hdr} {video_flags_hex}
+{video_hdr} {video_hdr10} {video_hdr10plus}
+{video_dolby_vision} {video_hlg} {video_sdr}
+{flags} {flag_enabled} {flag_default} {flag_forced}
+{flag_hearing_impaired} {flag_visual_impaired}
+{flag_original} {flag_commentary}
+{track_tags}
 ```
 
-Pattern :
+Pour la vidéo, `width` et `height` sont indépendants : vous pouvez renseigner seulement la largeur, seulement la hauteur, les deux, ou aucun des deux. La profondeur couleur, quand elle est détectée, est prise en compte dans les caractéristiques techniques internes (`video_flags_hex`) mais n'a pas de champ dédié dans l'éditeur simple.
 
-```text
-{lang_name} {codec} {channels}
-```
+Exemple : pour garder une piste audio française en EAC3 et préférer Atmos si elle existe, indiquez `fr-FR` en langue, `EAC3` en codec avec **Obligatoire**, puis `{atmos}` dans **Keywords préférés**.
 
-Résultats :
-
-| Piste | Résultat |
-|---|---|
-| `fr-FR`, `EAC3`, `5.1` | `Français DDP 5.1` |
-| `fr-CA`, `EAC3`, `5.1` | `Français canadien DDP 5.1` |
-| `en-US`, `EAC3`, `5.1` | `English (United States) DDP 5.1` |
+Dans `--output-template`, les keywords partagés existent aussi avec préfixe de
+groupe pour lever les ambiguïtés, par exemple `{audio-lang:all}`,
+`{sub-lang:all}`, `{audio-codec-release:best}` ou `{video-resolution:best}`.
+Les décisions de nommage utilisent les pistes finales activées; `--output-all`
+force les keywords pistes à lister toutes les valeurs trouvées. Les aliases du
+profil s'appliquent aussi aux keywords rendus dans `--output-template`.

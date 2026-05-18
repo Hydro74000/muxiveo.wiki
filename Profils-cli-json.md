@@ -15,8 +15,8 @@ python3 main.py --cli inspect source.mkv
 Dans un build packagé :
 
 ```bash
-mediarecode-cli --help
-mediarecode --cli --help
+Muxiveo-cli --help
+Muxiveo --cli --help
 ```
 
 `main.py --cli` route directement vers le mode headless avant toute
@@ -25,15 +25,15 @@ initialisation Qt.
 ## Commandes utiles
 
 ```bash
-mediarecode-cli validate --profile profil.json
-mediarecode-cli preview --profile profil.json -i source.mkv --json
-mediarecode-cli run --profile profil.json -i source.mkv -o sortie.mkv
+Muxiveo-cli validate --profile profil.json
+Muxiveo-cli preview --profile profil.json -i source.mkv --json
+Muxiveo-cli run --profile profil.json -i source.mkv -o sortie.mkv
 ```
 
 En batch dossier :
 
 ```bash
-mediarecode-cli batch \
+Muxiveo-cli batch \
   --profile profil.json \
   --input-dir "Serie" \
   --recursive \
@@ -45,7 +45,7 @@ mediarecode-cli batch \
 `--profile` accepte un chemin complet ou le nom d'un profil enregistré dans :
 
 ```text
-<dossier de config Mediarecode>/profiles/decision/
+<dossier de config Muxiveo>/profiles/decision/
 ```
 
 L'extension `.json` est optionnelle.
@@ -152,28 +152,35 @@ Les keywords de pistes sont disponibles avec des préfixes :
 {sub-lang:all}
 {audio-codec-release:best}
 {video-resolution:best}
+{video-hdr:best}
+{video-dolby-vision}
+{audio-immersive}
 ```
 
 Exemple :
 
 ```bash
-mediarecode-cli batch --profile profil.json --input-dir "Serie" --recursive \
+Muxiveo-cli batch --profile profil.json --input-dir "Serie" --recursive \
   --output-template "{title}.S{season}E{episode}.{audio-codec-release:best}" \
   --output-all
 ```
 
 Sans `--output-all`, les keywords de pistes utilisent les pistes finales
-activées. Avec `--output-all`, ils listent toutes les valeurs trouvées.
+activées. Avec `--output-all`, ils listent toutes les valeurs trouvées. Les
+tokens TMDB comme `{title}`, `{year}`, `{season}`, `{episode}` et
+`{episode_title}` peuvent être mélangés avec les tokens de pistes. Les segments
+vides sont compactés et `.mkv` est ajouté si le template ne fournit pas
+d'extension vidéo connue.
 
 ## Exact jobs
 
 **Exporter JSON CLI** produit un `exact-job`, destiné aux traitements stricts.
 
 ```bash
-mediarecode-cli validate --config exact-job.json
-mediarecode-cli preview --config exact-job.json
-mediarecode-cli run --config exact-job.json
-mediarecode-cli batch --template exact-job.json --input-dir "Serie" --output-dir "out"
+Muxiveo-cli validate --config exact-job.json
+Muxiveo-cli preview --config exact-job.json
+Muxiveo-cli run --config exact-job.json
+Muxiveo-cli batch --template exact-job.json --input-dir "Serie" --output-dir "out"
 ```
 
 Utilisez un exact job quand la structure des sources est stable. Utilisez un

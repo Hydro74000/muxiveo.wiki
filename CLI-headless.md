@@ -1,24 +1,22 @@
 # CLI headless
 
-`mediarecode-cli` est le point d'entrée headless de Mediarecode. Il ne lance
-pas l'interface graphique et reste strictement non interactif.
+`Muxiveo-cli` est le point d'entrée headless de Muxiveo. Il ne lance pas l'interface graphique et reste strictement non interactif.
 
 ## Lancement
 
 ```bash
 python3 main.py --cli --help
-./mediarecode-cli --help
+./Muxiveo-cli --help
 ```
 
 Dans les builds packages, le CLI utilise le même bundle que l'application GUI :
 
-- Linux/AppImage : entrée `mediarecode-cli` à côté de `mediarecode`;
-- Windows : entrée `mediarecode-cli.exe`;
-- macOS : entrée `mediarecode-cli` dans `Mediarecode.app/Contents/MacOS/`;
-- fallback commun : `mediarecode --cli ...`.
+- Linux/AppImage : entrée `Muxiveo-cli` à côté de `Muxiveo`;
+- Windows : entrée `Muxiveo-cli.exe`;
+- macOS : entrée `Muxiveo-cli` dans `Muxiveo.app/Contents/MacOS/`;
+- fallback commun : `Muxiveo --cli ...`.
 
-Depuis les sources, `python3 main.py --cli ...` lance le CLI avant toute
-initialisation Qt.
+Depuis les sources, `python3 main.py --cli ...` lance aussi le mode CLI sans initialiser l'interface graphique.
 
 ## Commandes
 
@@ -39,26 +37,26 @@ initialisation Qt.
 Exemples :
 
 ```bash
-mediarecode-cli inspect source.mkv
-mediarecode-cli inspect source.mkv --config-template --output sortie.mkv
-mediarecode-cli schema --output mediarecode-cli.schema.json
-mediarecode-cli schema --version decision-profile
-mediarecode-cli preview --config docs/cli/middle.json
-mediarecode-cli preview --config docs/cli/middle.json --json
-mediarecode-cli validate --config docs/cli/middle.json --json
-mediarecode-cli remux -i source.mkv -o sortie.mkv
-mediarecode-cli remux --config docs/cli/middle.json --dry-run
-mediarecode-cli batch --template docs/cli/complexe-toutes-options-template.json --batch docs/cli/complexe-toutes-options-batch.json --force
-mediarecode-cli batch --template template.json --batch batch.json --dry-run --log-format jsonl
-mediarecode-cli batch --template template.json --batch batch.json --summary summary.json
-mediarecode-cli batch --template exact-job.json --input-dir "Serie/Saison 01" --output-dir "out/Saison 01" --dry-run
-mediarecode-cli batch --template exact-job.json --input-dir "Serie" --recursive --include "*.mkv" --exclude "*sample*" --output-dir "out"
-mediarecode-cli batch --template exact-job.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb
-mediarecode-cli batch --template exact-job.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb \
+Muxiveo-cli inspect source.mkv
+Muxiveo-cli inspect source.mkv --config-template --output sortie.mkv
+Muxiveo-cli schema --output Muxiveo-cli.schema.json
+Muxiveo-cli schema --version decision-profile
+Muxiveo-cli preview --config docs/cli/middle.json
+Muxiveo-cli preview --config docs/cli/middle.json --json
+Muxiveo-cli validate --config docs/cli/middle.json --json
+Muxiveo-cli remux -i source.mkv -o sortie.mkv
+Muxiveo-cli remux --config docs/cli/middle.json --dry-run
+Muxiveo-cli batch --template docs/cli/complexe-toutes-options-template.json --batch docs/cli/complexe-toutes-options-batch.json --force
+Muxiveo-cli batch --template template.json --batch batch.json --dry-run --log-format jsonl
+Muxiveo-cli batch --template template.json --batch batch.json --summary summary.json
+Muxiveo-cli batch --template exact-job.json --input-dir "Serie/Saison 01" --output-dir "out/Saison 01" --dry-run
+Muxiveo-cli batch --template exact-job.json --input-dir "Serie" --recursive --include "*.mkv" --exclude "*sample*" --output-dir "out"
+Muxiveo-cli batch --template exact-job.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb
+Muxiveo-cli batch --template exact-job.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb \
     --output-template "{title}.S{season}E{episode}.{episode_title}-{group}"
-mediarecode-cli preview --profile profil.json -i source.mkv --json
-mediarecode-cli run --profile profil.json -i source.mkv -o sortie.mkv
-mediarecode-cli batch --profile profil.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb --dry-run
+Muxiveo-cli preview --profile profil.json -i source.mkv --json
+Muxiveo-cli run --profile profil.json -i source.mkv -o sortie.mkv
+Muxiveo-cli batch --profile profil.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb --dry-run
 ```
 
 ## Contrat JSON
@@ -68,7 +66,7 @@ Les deux contrats publics principaux sont :
 - `kind: "exact-job", version: 1` pour un traitement strict;
 - `kind: "decision-profile", version: 1` pour l'automapping low-code.
 
-Le schéma peut être exporté avec `mediarecode-cli schema`.
+Le schéma peut être exporté avec `Muxiveo-cli schema`.
 
 Job minimal :
 
@@ -85,7 +83,7 @@ Job minimal :
 
 ### `sources`
 
-Chaque source peut etre une chaine ou un objet :
+Chaque source peut être une chaîne ou un objet :
 
 ```json
 {
@@ -164,30 +162,32 @@ même syntaxe que l'éditeur de profils :
 
 Dans une expression :
 
-- `&` signifie AND ;
-- `|` signifie OR ;
-- les parenthèses fixent la priorité ;
-- les guillemets et l'échappement permettent de chercher un opérateur comme
-  texte réel ;
-- les atoms `{atmos}` ou `{dtsx}` ciblent les keywords booléens correspondants.
+- `&` signifie AND;
+- `|` signifie OR;
+- les parenthèses fixent la priorité;
+- les atoms `{atmos}` ou `{dtsx}` ciblent les keywords booléens correspondants;
+- les champs restent combinés entre eux par AND dans un bloc `all`.
+
+Pour chercher `&`, `|`, `(` ou `)` comme texte réel, utilisez des guillemets ou
+un échappement :
+
+```json
+{"field": "source_title", "op": "contains", "expr": "\"A | B\" | Dolby \\& DTS"}
+```
 
 Une condition qui contient à la fois `value` et `expr` est invalide.
-
-Le chapitre [[Profils - CLI et JSON|Profils-cli-json]] détaille les profils en
-CLI. La syntaxe complète des critères est décrite dans
-[[Profils - Critères et expressions|Profils-criteres-expressions]].
 
 Commandes :
 
 ```bash
-mediarecode-cli validate --profile profil.json
-mediarecode-cli preview --profile profil.json -i source.mkv --json
-mediarecode-cli run --profile profil.json -i source.mkv -o sortie.mkv
-mediarecode-cli batch --profile profil.json --input-dir "Serie" --recursive --output-dir "out"
+Muxiveo-cli validate --profile profil.json
+Muxiveo-cli preview --profile profil.json -i source.mkv --json
+Muxiveo-cli run --profile profil.json -i source.mkv -o sortie.mkv
+Muxiveo-cli batch --profile profil.json --input-dir "Serie" --recursive --output-dir "out"
 ```
 
 `--profile` accepte soit un chemin complet, soit le nom d'un profil enregistré
-dans `<dossier de config Mediarecode>/profiles/decision/`. L'extension `.json`
+dans `<dossier de config Muxiveo>/profiles/decision/`. L'extension `.json`
 est optionnelle : `--profile BestOfAll` cherchera aussi `BestOfAll.json`.
 
 Keywords de renommage disponibles :
@@ -206,7 +206,7 @@ Keywords de renommage disponibles :
 {track_tags}
 ```
 
-`variables.aliases` remplace les valeurs au rendu des patterns de titre et des
+`variables.aliases` remplace des valeurs au rendu des patterns de titre et des
 templates de sortie :
 
 ```json
@@ -220,9 +220,11 @@ templates de sortie :
 }
 ```
 
-- `*` est global ;
-- `lang_name`, `codec`, `codec_name`, etc. ciblent un keyword précis ;
-- priorité : alias ciblé > alias global > valeur originale ;
+- `*` est global.
+- `lang_name`, `codec`, `codec_name`, etc. ciblent un keyword précis.
+- priorité : alias ciblé > alias global > valeur originale.
+- matching insensible à la casse et aux espaces de bord.
+- pas de remplacement récursif.
 - les aliases n'affectent pas les critères décisionnels.
 
 `variables.codec_names` reste lu pour compatibilité avec les anciens profils,
@@ -241,7 +243,7 @@ parenthèses pour les variantes régionales non standard :
 
 ### `tracks`
 
-Les edits explicites modifient une piste ciblee par index ou par sélecteur :
+Les edits explicites modifient une piste ciblée par index ou par sélecteur :
 
 ```json
 {
@@ -261,8 +263,8 @@ Les edits explicites modifient une piste ciblee par index ou par sélecteur :
 
 ### `track_order`
 
-`track_order` permet de fixer l'ordre de sortie apres filtrage. Chaque entree
-peut etre un objet ou un tableau court :
+`track_order` permet de fixer l'ordre de sortie après filtrage. Chaque entrée
+peut être un objet ou un tableau court :
 
 ```json
 {
@@ -299,7 +301,7 @@ Imports acceptes :
 
 ### `tmdb`
 
-TMDB est opt-in. Aucun appel reseau n'est fait si `tmdb` est absent ou faux.
+TMDB est opt-in. Aucun appel réseau n'est fait si `tmdb` est absent ou faux.
 
 ```json
 {
@@ -314,11 +316,11 @@ TMDB est opt-in. Aucun appel reseau n'est fait si `tmdb` est absent ou faux.
 }
 ```
 
-Si `id` ou `tmdb_id` est present, cet ID est utilise. Sinon, le premier resultat de recherche est retenu.
+Si `id` ou `tmdb_id` est présent, cet ID est utilisé. Sinon, le premier résultat de recherche est retenu.
 
 En CLI, `--auto-tmdb` active la recherche TMDB sans modifier le JSON. La
 requête est déduite du nom de fichier, le premier résultat est retenu, et
-Mediarecode détecte automatiquement `S01E02` ou `01x02` pour renseigner saison
+Muxiveo détecte automatiquement `S01E02` ou `01x02` pour renseigner saison
 et épisode. `--tmdb` reste disponible comme alias historique.
 
 Options utiles :
@@ -327,20 +329,20 @@ Options utiles :
 |--------|-------|
 | `--auto-tmdb` | cherche TMDB et applique tags + titre conteneur + cover |
 | `--tmdb-id ID` | utilise un ID TMDB précis au lieu de choisir le premier résultat |
-| `--tmdb-apikey KEY` | surcharge la clé API TMDB (priorité sur la config Mediarecode et le JSON job) |
+| `--tmdb-apikey KEY` | surcharge la clé API TMDB (priorité sur la config Muxiveo et le JSON job) |
 | `--no-cover` | applique les tags TMDB mais n'ajoute pas la cover |
 | `--no-attach` | n'inclut aucun attachment source, aucun extra attachment, ni cover TMDB |
 
-Sans `--tmdb-apikey`, la clé est lue dans `~/.config/mediarecode/Mediarecode.conf`
+Sans `--tmdb-apikey`, la clé est lue dans `~/.config/Muxiveo/config.ini`
 (`metadata/tmdb_api_key` ou `tmdb_bearer_token`). À défaut, la variable
-d'environnement `MEDIARECODE_TMDB_BEARER_TOKEN` puis un token Bearer embarqué
+d'environnement `MUXIVEO_TMDB_BEARER_TOKEN` puis un token Bearer embarqué
 servent de repli (parité GUI), donc `--auto-tmdb` fonctionne sans configuration
 préalable.
 
 Exemple batch :
 
 ```bash
-mediarecode-cli batch \
+Muxiveo-cli batch \
   --template exact-job.json \
   --input-dir "Serie" \
   --recursive \
@@ -351,7 +353,7 @@ mediarecode-cli batch \
 Avec un profil décisionnel :
 
 ```bash
-mediarecode-cli batch \
+Muxiveo-cli batch \
   --profile BestOfAll \
   --input-dir "Serie" \
   --recursive \
@@ -376,13 +378,13 @@ Le batch fusionne chaque job avec le template :
 }
 ```
 
-Le fichier batch est valide avant le premier job. Les entrees de `jobs` ou
-`inputs` doivent etre des objets job ou des chemins string.
+Le fichier batch est validé avant le premier job. Les entrées de `jobs` ou
+`inputs` doivent être des objets job ou des chemins texte.
 
 Le batch peut aussi créer les jobs depuis un dossier :
 
 ```bash
-mediarecode-cli batch \
+Muxiveo-cli batch \
   --template exact-job.json \
   --input-dir "Serie" \
   --recursive \
@@ -422,14 +424,14 @@ parsing du nom de fichier source. L'option est disponible sur toutes les
 sous-commandes.
 
 ```bash
-mediarecode-cli batch \
+Muxiveo-cli batch \
   --template exact-job.json \
   --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb \
   --output-template "{title}.S{season}E{episode}.{episode_title}.{year}-{group}"
 
-mediarecode-cli batch \
+Muxiveo-cli batch \
   --profile BestOfAll --input-dir "Films" --output-dir "out" \
-  --output-template "{source_name}.remux"
+  --output-template "{title:release}.{year}.{audio-multi}.{audio-fr-tag}.{audio-codec-release:best}.{audio-channels:best}.{audio-immersive}.{video-source}.{video-resolution:best}.{video-10bit}.{video-hdr:best}.{video-dolby-vision}.{video-codec-release:best}-{group}"
 ```
 
 Tokens disponibles :
@@ -438,34 +440,48 @@ Tokens disponibles :
 |---|---|---|
 | `{source_name}` | nom du fichier source sans extension | `Devil.May.Cry.2025.S01E02.MULTi.1080p.WEB.x264` |
 | `{title}` | titre TMDB (film ou série) | `Devil May Cry` |
+| `{title:release}` | titre TMDB normalisé release ASCII à points | `Devil.May.Cry` |
 | `{year}` | année TMDB | `2025` |
 | `{episode_title}` | titre d'épisode TMDB | `Pilote` |
-| `{season}` | saison zero-paddée 2 chiffres | `01` |
-| `{episode}` | épisode zero-paddé 2 chiffres | `02` |
+| `{season}` | saison zéro-paddée 2 chiffres | `01` |
+| `{episode}` | épisode zéro-paddé 2 chiffres | `02` |
 | `{season_num}` | saison brute (int) — combinable `:03d` | `1` |
 | `{episode_num}` | épisode brut (int) | `2` |
 | `{season_episode}` | code combiné style scene | `S01E02` |
 | `{group}` | tag de release extrait du nom source | `RARBG`, `NTb` |
-
-Avec un profil décisionnel, les keywords de pistes peuvent aussi être rendus
-dans le nom de sortie avec un préfixe de groupe :
-
-```text
-{audio-lang:all}
-{sub-lang:all}
-{audio-codec-release:best}
-{video-resolution:best}
-```
-
-Par défaut, ces keywords utilisent les pistes finales activées. `--output-all`
-force les keywords pistes à lister toutes les valeurs trouvées. Les aliases du
-profil s'appliquent aussi à ce rendu.
+| `{audio-lang:best}` / `{audio-lang:all}` | langue(s) audio des pistes finales | `fr-FR`, `fr-FR+en-US` |
+| `{audio-lang-name:all}` | nom(s) de langue audio régionalisés | `French+French (Canada)` |
+| `{sub-lang:all}` | langue(s) sous-titres des pistes finales | `fr-FR+en-US` |
+| `{audio-multi}` | `MULTi` si plusieurs familles audio | `MULTi` |
+| `{audio-fr-tag}` | tag FR audio final | `VFF`, `VFQ`, `VF2` |
+| `{sub-vostfr}` | `VOSTFR` si sous-titre FR sans audio FR | `VOSTFR` |
+| `{audio-codec-release:best}` | meilleur codec audio release | `TrueHD`, `DDP` |
+| `{audio-channels:best}` | meilleurs canaux audio | `7.1`, `5.1` |
+| `{audio-immersive}` | audio immersif final | `Atmos` |
+| `{video-source}` | source extraite du nom source | `BluRay`, `WEB` |
+| `{video-resolution:best}` | meilleure résolution vidéo release | `2160p` |
+| `{video-10bit}` | tag 10 bits si détecté ou implicite HDR10+/DV | `10Bits` |
+| `{video-hdr:best}` | meilleur HDR release | `HDR10P`, `HDR`, `HLG` |
+| `{video-dolby-vision}` | tag Dolby Vision | `DV` |
+| `{video-codec-release:best}` | codec vidéo release | `x265`, `x264`, `AV1` |
 
 Règles :
 
 - **Priorité** : `--output / -o` explicite > `--output-template` (rendu) > `output` direct (job/JSON).
 - **Texte libre** mélangeable avec les tokens : `"{title}.{year}.texte libre.{group}"`.
+- **Keywords pistes** : les préfixes canoniques sont `video-*`, `audio-*`,
+  `sub-*`; `subtitle-*` et les variantes `_` sont acceptés en alias.
+- **Décisions** : les keywords pistes se basent sur les pistes finales activées,
+  après profil ou edits exact-job. Les modifiers disponibles sont `:best`,
+  `:first` et `:all`; `:best` est le défaut.
+- **Aliases** : `variables.aliases` s'applique aussi aux keywords de pistes
+  rendus par `--output-template`. Par exemple `{audio-codec:best}` peut rendre
+  `DDP` avec `{"variables": {"aliases": {"*": {"EAC3": "DDP"}}}}`.
+- **`--output-all`** : force les keywords pistes en mode `all`, même si le
+  template contient `:best` ou aucun modifier.
 - **Tokens inconnus** rendent une chaîne vide (pas d'erreur).
+- **Nettoyage release** : les segments vides sont compactés pour éviter les
+  doubles points ou les séparateurs `.-` / `-.`.
 - **Extension** : si le template ne se termine pas par une extension vidéo connue
   (`.mkv`, `.mp4`, `.m4v`, `.mov`, `.avi`, `.webm`, `.mka`, `.m4a`, `.ts`, `.m2ts`),
   `.mkv` est ajouté automatiquement.
@@ -485,6 +501,7 @@ Le champ peut également être posé dans le JSON job :
   "kind": "exact-job",
   "sources": [{"path": "S01E02.mkv"}],
   "output_template": "{title}.S{season}E{episode}.{episode_title}-{group}",
+  "output_all": false,
   "tmdb": {"enabled": true}
 }
 ```
@@ -538,8 +555,8 @@ d'étape, fin de tâche, erreurs) le sont. Pour suivre la progression ffmpeg en
 direct, ajouter `--verbose` :
 
 ```bash
-mediarecode-cli remux -i source.mkv -o sortie.mkv --verbose
-mediarecode-cli batch --template t.json --input-dir Serie --output-dir out --verbose
+Muxiveo-cli remux -i source.mkv -o sortie.mkv --verbose
+Muxiveo-cli batch --template t.json --input-dir Serie --output-dir out --verbose
 ```
 
 `--verbose` s'applique à toutes les sous-commandes (`remux`, `run`, `batch`,

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 260" role="img" aria-labelledby="title desc">
-  <title id="title">Cycle d'application d'un profil Mediarecode</title>
+  <title id="title">Cycle d'application d'un profil Muxiveo</title>
   <desc id="desc">Une source media passe par les criteres, le scoring, les actions et produit une sortie remuxee.</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">

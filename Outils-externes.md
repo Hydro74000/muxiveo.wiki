@@ -8,7 +8,3 @@
 | `dovi_tool` | extraction, injection et vérification Dolby Vision |
 | `hdr10plus_tool` | extraction et injection HDR10+ |
 | `nvidia-smi` | fallback de détection NVENC sous Linux |
-
----
-
-*Mediarecode v2.2.0*

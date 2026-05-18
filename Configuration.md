@@ -4,7 +4,7 @@
 
 L'application résout ses paramètres dans cet ordre :
 
-1. `config.ini` (Linux/macOS : `~/.config/mediarecode/config.ini` ; Windows dev : racine du projet ; Windows packagé : `%APPDATA%\mediarecode\config.ini`)
+1. `config.ini` (Linux/macOS : `~/.config/Muxiveo/config.ini` ; Windows dev : racine du projet ; Windows packagé : `%APPDATA%\Muxiveo\config.ini`)
 2. les valeurs persistées par l'interface (`QSettings`)
 3. les valeurs par défaut internes
 
@@ -14,17 +14,19 @@ Sous Windows, `setup.py` et le démarrage de l'application peuvent auto-détecte
 
 | Paramètre | Défaut | Description |
 |-----------|--------|-------------|
-| `work_dir` | `/tmp/mediarecode_work` sur Linux/macOS, `%TEMP%\mediarecode_work` sur Windows | dossier des fichiers temporaires |
+| `work_dir` | `/tmp/Muxiveo_work` sur Linux/macOS, `%TEMP%\Muxiveo_work` sur Windows | dossier des fichiers temporaires |
 | `output_dir` | dossier Vidéos de l'OS | dossier de sortie par défaut |
 | `theme` | `dark` | thème visuel (`dark` ou `light`) |
 | `language` | auto-détecté | langue de l'interface (`fra` ou `eng`) |
 | `startup_panel` | `dashboard` | panneau ouvert au démarrage (`dashboard`, `container`, `encoding`, `dovi`, `settings`) |
 | `backend` (section `[remux]`) | `ffmpeg` | backend de remux (`ffmpeg`) |
 | `tmdb_api_key` | vide | clé API TMDB v3 utilisée par la recherche IMDb/TMDB |
-| `tmdb_bearer_token` | vide | token Bearer TMDB v4 (utilisé si `tmdb_api_key` est vide, ou via `MEDIARECODE_TMDB_BEARER_TOKEN`) |
+| `tmdb_bearer_token` | vide | token Bearer TMDB v4 (utilisé si `tmdb_api_key` est vide, ou via `MUXIVEO_TMDB_BEARER_TOKEN`) |
 | `generate_nfo` | `true` | génère un fichier `.nfo` MediaInfo à côté du MKV final après workflow réussi |
 | `ram_buffer_enabled` | `true` | autorise l'usage de `/dev/shm` pour les HEVC intermédiaires si disponible |
 | `ram_buffer_threshold_pct` | `15` | pourcentage minimal de RAM libre à conserver pour activer ce buffer |
+| `rewrite_enabled` (section `[sync]`) | `false` | autorise la réécriture physique expérimentale des offsets sous-titres/audio |
+| `advanced_audio_rewrite_enabled` (section `[sync]`) | `false` | autorise les stratégies audio avancées pour TrueHD/MLP, DTS/DTS-HD/DTS:X, EAC3+JOC/Atmos, PCM/LPCM, lossless et lossy |
 
 ## Buffer RAM
 
@@ -78,4 +80,8 @@ startup_panel = container
 tmdb_api_key = <VOTRE_CLE_API_TMDB_V3>
 tmdb_bearer_token = <VOTRE_TOKEN_BEARER_TMDB_V4>
 generate_nfo = true
+
+[sync]
+rewrite_enabled = false
+advanced_audio_rewrite_enabled = false
 ```

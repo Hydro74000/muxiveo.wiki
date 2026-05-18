@@ -1,10 +1,10 @@
-# 🎬 Mediarecode
+# Muxiveo
 
 FULL Vibecoded App for Proof of Concept - no human code, only human prompts and eyes.
 
 Interface graphique pour préparer des fichiers vidéo, remuxer sans perte, réencoder avec `ffmpeg` (et `NVencC` en option pour NVidia), et fusionner des métadonnées Dolby Vision / HDR10+.
 
-Cette documentation correspond à **Mediarecode v2.2.0**.
+Cette documentation correspond à **Muxiveo v3.0.0**.
 
 ## Vue rapide
 
@@ -19,13 +19,20 @@ Cette documentation correspond à **Mediarecode v2.2.0**.
 
 **Ouverture système** : l'application se déclare comme candidate dans les menus "Ouvrir avec..." sur Linux (AppImage), Windows (.exe) et macOS (.app), sans devenir l'application par défaut. Quand elle est lancée avec un fichier, celui-ci est chargé automatiquement comme source.
 
+## Fonctionnalités documentées
+
+- Documentation alignée sur **Muxiveo**, avec le dépôt `Hydro74000/muxiveo` et le wiki `muxiveo.wiki`.
+- Workflow **Conteneur & Encodage** unifié : remux `ffmpeg`, encodage logiciel ou matériel, offload GPU, TMDB, covers, `.nfo`, pièces jointes, chapitres et patch Matroska `MuxingApp`.
+- Profils décisionnels : éditeur low-code, groupes/règles, critères obligatoires ou préférés, expressions `&` / `|`, aliases, keywords, ordre de pistes et application GUI/CLI.
+- CLI headless enrichi : schéma JSON public, `exact-job`, `decision-profile`, validation/preview JSON, batch par dossier, `--auto-tmdb`, `--output-template`, `--summary` et logs JSON Lines.
+- Synchronisation audio : calcul de décalage multi-source, offsets visibles par piste, réécriture physique optionnelle des offsets et stratégies audio avancées pour TrueHD/MLP, DTS/DTS-HD/DTS:X, EAC3+JOC/Atmos, PCM/LPCM, lossless et lossy.
+- Distribution : binaires renommés Muxiveo, AppImage, DMG macOS, installateur Windows, metadata AppStream et intégration Homebrew Linux/macOS.
+
 ## Focus profils
 
-Le chapitre [[Profils]] est maintenant une section de référence à part entière.
-Il couvre l'éditeur low-code, les critères avec expressions, les aliases, le
-rendu régionalisé des langues et l'utilisation CLI/JSON.
+Le chapitre [[Profils]] est une section de référence à part entière. Il couvre l'éditeur low-code, les critères avec expressions, les aliases, le rendu régionalisé des langues et l'utilisation CLI/JSON.
 
-<img src="assets/profiles/profile-lifecycle.svg" alt="Cycle d'application d'un profil Mediarecode" width="760">
+<img src="assets/profiles/profile-lifecycle.svg" alt="Cycle d'application d'un profil Muxiveo" width="760">
 
 ## Navigation
 

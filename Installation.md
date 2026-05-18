@@ -15,17 +15,17 @@ L'appimage AllInc inclue toutes les dépendances.
 
 | Cible | Binaire | 
 |-------|----------|
-| AppImage Linux | Mediarecode-x86_64_allinc-<version>.AppImage` + `dist/releases/Mediarecode-x86_64_allinc-<version>.AppImage.zsync` |
-| Package macOS natif | `Mediarecode-<version>.dmg` |
-| Installateur Windows | `dist/releases/Mediarecode-Setup-<version>.exe` |
-| Release Homebrew Linux/macOS (preview)| `brew tap Hydro74000/mediarecode && brew install mediarecode` |
+| AppImage Linux | `Muxiveo-x86_64_allinc-<version>.AppImage` + `dist/releases/Muxiveo-x86_64_allinc-<version>.AppImage.zsync` |
+| Package macOS natif | `Muxiveo-<version>.dmg` |
+| Installateur Windows | `dist/releases/Muxiveo-Setup-<version>.exe` |
+| Release Homebrew Linux/macOS (preview)| `brew tap Hydro74000/muxiveo && brew install Muxiveo` |
 
 
 ## Cloner le dépôt
 
 ```bash
 git clone <url-du-depot>
-cd mediarecode
+cd muxiveo
 ```
 
 ## Installer les dépendances et les outils
@@ -40,14 +40,14 @@ Le script `setup.py` installe automatiquement :
 | Notes plateforme | Debian/Ubuntu via `apt`, Fedora/RHEL via `dnf`, macOS via Homebrew, Windows via `winget` + binaires locaux |
 
 > `setup.py` renseigne `config.ini` avec les chemins détectés.  
-> Emplacement de `config.ini` : Linux/macOS `~/.config/mediarecode/config.ini` (XDG), Windows dev `./config.ini`, Windows packagé `%APPDATA%\mediarecode\config.ini`.
+> Emplacement de `config.ini` : Linux/macOS `~/.config/Muxiveo/config.ini` (XDG), Windows dev `./config.ini`, Windows packagé `%APPDATA%\Muxiveo\config.ini`.
 
 | Plateforme | Commande | Détails |
 |------------|----------|---------|
 | Linux Debian / Ubuntu | `python3 setup.py` | installe `ffmpeg`, `mediainfo` via `apt`, puis `dovi_tool` et `hdr10plus_tool` depuis GitHub |
 | Linux Fedora / RHEL | `python3 setup.py` | active RPM Fusion si nécessaire, installe `ffmpeg`, `mediainfo` via `dnf`, puis les outils GitHub |
 | macOS | `python3 setup.py` | installe `ffmpeg`, `mediainfo` via Homebrew, puis `dovi_tool` et `hdr10plus_tool` |
-| Windows | `py setup.py` | installe `ffmpeg` et `mediainfo` via `winget`, place `dovi_tool` et `hdr10plus_tool` dans `mediarecode\tools`, puis renseigne `config.ini` avec les chemins détectés |
+| Windows | `py setup.py` | installe `ffmpeg` et `mediainfo` via `winget`, place `dovi_tool` et `hdr10plus_tool` dans `Muxiveo\tools`, puis renseigne `config.ini` avec les chemins détectés |
 
 Options utiles du script :
 
@@ -70,11 +70,11 @@ Sous Windows, utilisez `py main.py`.
 
 ## Installation via Homebrew
 
-Une distribution Homebrew est prévue pour Linux et macOS via le tap `Hydro74000/mediarecode`.
+Une distribution Homebrew est prévue pour Linux et macOS via le tap `Hydro74000/muxiveo`.
 
 ```bash
-brew tap Hydro74000/mediarecode
-brew install mediarecode
+brew tap Hydro74000/muxiveo
+brew install Muxiveo
 ```
 
-Sur Linux, la formule installe l’AppImage all-inclusive. Sur macOS, elle installe `Mediarecode.app`, déclare `ffmpeg` et `mediainfo` comme dépendances Homebrew, et embarque `dovi_tool` / `hdr10plus_tool`.
+Sur Linux, la formule installe l’AppImage all-inclusive. Sur macOS, elle installe `Muxiveo.app`, déclare `ffmpeg` et `mediainfo` comme dépendances Homebrew, et embarque `dovi_tool` / `hdr10plus_tool`.
