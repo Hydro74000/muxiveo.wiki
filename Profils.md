@@ -51,7 +51,7 @@ Les profils GUI sont enregistrés ici :
 | [Critères et expressions](Profils-criteres-expressions) | Critères obligatoires/préférés, mini-syntaxe `&`, `|`, parenthèses, guillemets et échappements |
 | [Actions et keywords](Profils-actions-keywords) | Actions disponibles, patterns de titres, liste des keywords et templates de sortie |
 | [Aliases et langues](Profils-aliases-langues) | Aliases génériques/ciblés, compatibilité `codec_names`, rendu régionalisé de `{lang_name}` |
-| [CLI et JSON](Profils-cli-json) | Utilisation des profils avec `Muxiveo-cli`, `python3 main.py --cli`, exemples JSON |
+| [CLI et JSON](Profils-cli-json) | Utilisation des profils avec `muxiveo --cli`, `python3 main.py --cli`, exemples JSON |
 
 ## Exemple express
 

@@ -83,6 +83,6 @@ Le CLI réutilise les keywords de pistes dans `--output-template` avec un préfi
 Par défaut, les keywords de pistes utilisent les pistes finales activées. L'option `--output-all` force la collecte de toutes les valeurs trouvées. Les aliases du profil s'appliquent aussi aux keywords rendus dans `--output-template`.
 
 ```bash
-Muxiveo-cli batch --profile profil.json --input-dir "Serie" --recursive \
+muxiveo --cli batch --profile profil.json --input-dir "Serie" --recursive \
   --output-template "{title}.S{season}E{episode}.{audio-codec-release:best}"
 ```

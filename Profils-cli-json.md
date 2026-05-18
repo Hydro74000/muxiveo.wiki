@@ -15,8 +15,8 @@ python3 main.py --cli inspect source.mkv
 Dans un build packagé :
 
 ```bash
-Muxiveo-cli --help
-Muxiveo --cli --help
+muxiveo --cli --help
+muxiveo --cli inspect source.mkv
 ```
 
 `main.py --cli` route directement vers le mode headless avant toute
@@ -25,15 +25,15 @@ initialisation Qt.
 ## Commandes utiles
 
 ```bash
-Muxiveo-cli validate --profile profil.json
-Muxiveo-cli preview --profile profil.json -i source.mkv --json
-Muxiveo-cli run --profile profil.json -i source.mkv -o sortie.mkv
+muxiveo --cli validate --profile profil.json
+muxiveo --cli preview --profile profil.json -i source.mkv --json
+muxiveo --cli run --profile profil.json -i source.mkv -o sortie.mkv
 ```
 
 En batch dossier :
 
 ```bash
-Muxiveo-cli batch \
+muxiveo --cli batch \
   --profile profil.json \
   --input-dir "Serie" \
   --recursive \
@@ -160,7 +160,7 @@ Les keywords de pistes sont disponibles avec des préfixes :
 Exemple :
 
 ```bash
-Muxiveo-cli batch --profile profil.json --input-dir "Serie" --recursive \
+muxiveo --cli batch --profile profil.json --input-dir "Serie" --recursive \
   --output-template "{title}.S{season}E{episode}.{audio-codec-release:best}" \
   --output-all
 ```
@@ -177,10 +177,10 @@ d'extension vidéo connue.
 **Exporter JSON CLI** produit un `exact-job`, destiné aux traitements stricts.
 
 ```bash
-Muxiveo-cli validate --config exact-job.json
-Muxiveo-cli preview --config exact-job.json
-Muxiveo-cli run --config exact-job.json
-Muxiveo-cli batch --template exact-job.json --input-dir "Serie" --output-dir "out"
+muxiveo --cli validate --config exact-job.json
+muxiveo --cli preview --config exact-job.json
+muxiveo --cli run --config exact-job.json
+muxiveo --cli batch --template exact-job.json --input-dir "Serie" --output-dir "out"
 ```
 
 Utilisez un exact job quand la structure des sources est stable. Utilisez un

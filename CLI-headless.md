@@ -1,22 +1,21 @@
 # CLI headless
 
-`Muxiveo-cli` est le point d'entrée headless de Muxiveo. Il ne lance pas l'interface graphique et reste strictement non interactif.
+Le mode headless s'active avec `--cli` sur le binaire principal de Muxiveo. Il ne lance pas l'interface graphique et reste strictement non interactif.
 
 ## Lancement
 
 ```bash
 python3 main.py --cli --help
-./Muxiveo-cli --help
+./muxiveo --cli --help
 ```
 
-Dans les builds packages, le CLI utilise le même bundle que l'application GUI :
+Dans les builds packages, il n'y a pas de binaire CLI séparé :
 
-- Linux/AppImage : entrée `Muxiveo-cli` à côté de `Muxiveo`;
-- Windows : entrée `Muxiveo-cli.exe`;
-- macOS : entrée `Muxiveo-cli` dans `Muxiveo.app/Contents/MacOS/`;
-- fallback commun : `Muxiveo --cli ...`.
+- Linux/AppImage : `muxiveo --cli ...`;
+- Windows : `muxiveo.exe --cli ...`;
+- macOS : `muxiveo --cli ...` via le wrapper d'installation, ou `Muxiveo.app/Contents/MacOS/muxiveo --cli ...`.
 
-Depuis les sources, `python3 main.py --cli ...` lance aussi le mode CLI sans initialiser l'interface graphique.
+Depuis les sources, `./muxiveo --cli ...` ou `python3 main.py --cli ...` lance aussi le mode CLI sans initialiser l'interface graphique.
 
 ## Commandes
 
@@ -37,26 +36,26 @@ Depuis les sources, `python3 main.py --cli ...` lance aussi le mode CLI sans ini
 Exemples :
 
 ```bash
-Muxiveo-cli inspect source.mkv
-Muxiveo-cli inspect source.mkv --config-template --output sortie.mkv
-Muxiveo-cli schema --output Muxiveo-cli.schema.json
-Muxiveo-cli schema --version decision-profile
-Muxiveo-cli preview --config docs/cli/middle.json
-Muxiveo-cli preview --config docs/cli/middle.json --json
-Muxiveo-cli validate --config docs/cli/middle.json --json
-Muxiveo-cli remux -i source.mkv -o sortie.mkv
-Muxiveo-cli remux --config docs/cli/middle.json --dry-run
-Muxiveo-cli batch --template docs/cli/complexe-toutes-options-template.json --batch docs/cli/complexe-toutes-options-batch.json --force
-Muxiveo-cli batch --template template.json --batch batch.json --dry-run --log-format jsonl
-Muxiveo-cli batch --template template.json --batch batch.json --summary summary.json
-Muxiveo-cli batch --template exact-job.json --input-dir "Serie/Saison 01" --output-dir "out/Saison 01" --dry-run
-Muxiveo-cli batch --template exact-job.json --input-dir "Serie" --recursive --include "*.mkv" --exclude "*sample*" --output-dir "out"
-Muxiveo-cli batch --template exact-job.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb
-Muxiveo-cli batch --template exact-job.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb \
+muxiveo --cli inspect source.mkv
+muxiveo --cli inspect source.mkv --config-template --output sortie.mkv
+muxiveo --cli schema --output muxiveo.schema.json
+muxiveo --cli schema --version decision-profile
+muxiveo --cli preview --config docs/cli/middle.json
+muxiveo --cli preview --config docs/cli/middle.json --json
+muxiveo --cli validate --config docs/cli/middle.json --json
+muxiveo --cli remux -i source.mkv -o sortie.mkv
+muxiveo --cli remux --config docs/cli/middle.json --dry-run
+muxiveo --cli batch --template docs/cli/complexe-toutes-options-template.json --batch docs/cli/complexe-toutes-options-batch.json --force
+muxiveo --cli batch --template template.json --batch batch.json --dry-run --log-format jsonl
+muxiveo --cli batch --template template.json --batch batch.json --summary summary.json
+muxiveo --cli batch --template exact-job.json --input-dir "Serie/Saison 01" --output-dir "out/Saison 01" --dry-run
+muxiveo --cli batch --template exact-job.json --input-dir "Serie" --recursive --include "*.mkv" --exclude "*sample*" --output-dir "out"
+muxiveo --cli batch --template exact-job.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb
+muxiveo --cli batch --template exact-job.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb \
     --output-template "{title}.S{season}E{episode}.{episode_title}-{group}"
-Muxiveo-cli preview --profile profil.json -i source.mkv --json
-Muxiveo-cli run --profile profil.json -i source.mkv -o sortie.mkv
-Muxiveo-cli batch --profile profil.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb --dry-run
+muxiveo --cli preview --profile profil.json -i source.mkv --json
+muxiveo --cli run --profile profil.json -i source.mkv -o sortie.mkv
+muxiveo --cli batch --profile profil.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb --dry-run
 ```
 
 ## Contrat JSON
@@ -66,7 +65,7 @@ Les deux contrats publics principaux sont :
 - `kind: "exact-job", version: 1` pour un traitement strict;
 - `kind: "decision-profile", version: 1` pour l'automapping low-code.
 
-Le schéma peut être exporté avec `Muxiveo-cli schema`.
+Le schéma peut être exporté avec `muxiveo --cli schema`.
 
 Job minimal :
 
@@ -180,10 +179,10 @@ Une condition qui contient à la fois `value` et `expr` est invalide.
 Commandes :
 
 ```bash
-Muxiveo-cli validate --profile profil.json
-Muxiveo-cli preview --profile profil.json -i source.mkv --json
-Muxiveo-cli run --profile profil.json -i source.mkv -o sortie.mkv
-Muxiveo-cli batch --profile profil.json --input-dir "Serie" --recursive --output-dir "out"
+muxiveo --cli validate --profile profil.json
+muxiveo --cli preview --profile profil.json -i source.mkv --json
+muxiveo --cli run --profile profil.json -i source.mkv -o sortie.mkv
+muxiveo --cli batch --profile profil.json --input-dir "Serie" --recursive --output-dir "out"
 ```
 
 `--profile` accepte soit un chemin complet, soit le nom d'un profil enregistré
@@ -342,7 +341,7 @@ préalable.
 Exemple batch :
 
 ```bash
-Muxiveo-cli batch \
+muxiveo --cli batch \
   --template exact-job.json \
   --input-dir "Serie" \
   --recursive \
@@ -353,7 +352,7 @@ Muxiveo-cli batch \
 Avec un profil décisionnel :
 
 ```bash
-Muxiveo-cli batch \
+muxiveo --cli batch \
   --profile BestOfAll \
   --input-dir "Serie" \
   --recursive \
@@ -384,7 +383,7 @@ Le fichier batch est validé avant le premier job. Les entrées de `jobs` ou
 Le batch peut aussi créer les jobs depuis un dossier :
 
 ```bash
-Muxiveo-cli batch \
+muxiveo --cli batch \
   --template exact-job.json \
   --input-dir "Serie" \
   --recursive \
@@ -424,12 +423,12 @@ parsing du nom de fichier source. L'option est disponible sur toutes les
 sous-commandes.
 
 ```bash
-Muxiveo-cli batch \
+muxiveo --cli batch \
   --template exact-job.json \
   --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb \
   --output-template "{title}.S{season}E{episode}.{episode_title}.{year}-{group}"
 
-Muxiveo-cli batch \
+muxiveo --cli batch \
   --profile BestOfAll --input-dir "Films" --output-dir "out" \
   --output-template "{title:release}.{year}.{audio-multi}.{audio-fr-tag}.{audio-codec-release:best}.{audio-channels:best}.{audio-immersive}.{video-source}.{video-resolution:best}.{video-10bit}.{video-hdr:best}.{video-dolby-vision}.{video-codec-release:best}-{group}"
 ```
@@ -555,8 +554,8 @@ d'étape, fin de tâche, erreurs) le sont. Pour suivre la progression ffmpeg en
 direct, ajouter `--verbose` :
 
 ```bash
-Muxiveo-cli remux -i source.mkv -o sortie.mkv --verbose
-Muxiveo-cli batch --template t.json --input-dir Serie --output-dir out --verbose
+muxiveo --cli remux -i source.mkv -o sortie.mkv --verbose
+muxiveo --cli batch --template t.json --input-dir Serie --output-dir out --verbose
 ```
 
 `--verbose` s'applique à toutes les sous-commandes (`remux`, `run`, `batch`,
