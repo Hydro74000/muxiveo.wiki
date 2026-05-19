@@ -19,14 +19,6 @@ Cette documentation correspond à **Mediarecode v2.2.0**.
 
 **Ouverture système** : l'application se déclare comme candidate dans les menus "Ouvrir avec..." sur Linux (AppImage), Windows (.exe) et macOS (.app), sans devenir l'application par défaut. Quand elle est lancée avec un fichier, celui-ci est chargé automatiquement comme source.
 
-## Focus profils
-
-Le chapitre [[Profils]] est maintenant une section de référence à part entière.
-Il couvre l'éditeur low-code, les critères avec expressions, les aliases, le
-rendu régionalisé des langues et l'utilisation CLI/JSON.
-
-<img src="assets/profiles/profile-lifecycle.svg" alt="Cycle d'application d'un profil Mediarecode" width="760">
-
 ## Navigation
 
 - [[Installation]]
