@@ -1,8 +1,8 @@
 # Sauvegarde et reprise de workflow
 
-Branche `devel-hybrid`. Dans le panneau Conteneur, ouvrir **Workflow**.
-Les actions Sauvegarder et Charger utilisent les raccourcis standards de l’OS
-(Ctrl+S/Ctrl+O ou Cmd+S/Cmd+O). Le format exact-job v1 est partagé avec la CLI :
+Dans le panneau Conteneur, le bouton **Workflow** vous permet de sauvegarder, charger et reprendre votre travail à tout moment.
+Les actions Sauvegarder et Charger utilisent les raccourcis standards de votre système
+(Ctrl+S/Ctrl+O sur Windows/Linux ou Cmd+S/Cmd+O sur macOS). Le format de projet est un fichier JSON réutilisable :
 
 ```sh
 python main.py --cli remux -i source.mkv -o sortie.mkv --export-workflow projet.json

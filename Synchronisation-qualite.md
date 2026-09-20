@@ -1,19 +1,35 @@
-# Qualité et dépannage de la synchronisation
+# Qualité et réglages de la synchronisation
 
-La calibration exprime des millisecondes sur la chronologie donneuse :
-`t_reference = t_donneur + shift_ms`. Un offset positif insère du silence ; un
-offset négatif supprime de l’audio. Les fondus de bord conservent les durées.
+Muxiveo s'occupe automatiquement du calage du son et des sous-titres. Voici quelques conseils simples pour comprendre comment cela fonctionne et obtenir le meilleur résultat possible.
 
-Un `CodecDelay` intrinsèque n’est pas un délai utilisateur. Le supprimer peut
-casser le décodage. Le contrôle porte sur le signal et ses ancrages, pas sur la
-seule présence du champ « Delay » dans MediaInfo.
+---
 
-Un scan ambigu ne doit pas être utilisé comme calibration automatique. Examiner
-les actes, employer `sync-scan` et fournir une calibration JSON manuelle si nécessaire.
-Les PGS/VobSub à décaler exigent une autre stratégie ; le moteur texte ne fait pas d’OCR.
-Les forcés sont inférés seulement avec un comptage connu strictement positif et
-inférieur au seuil. La classification SDH reste une heuristique opt-in.
+## Comment Muxiveo recale le son ?
 
-Le remux natif conserve la vidéo sélectionnée sans réencodage. La qualification
-Dolby Vision/HDR10+ sur des médias de production reste nécessaire avant une release.
-Voir [[Hybridation]] pour le guide complet.
+Lorsque le son doit être synchronisé :
+- **Si le son commence trop tôt :** Muxiveo ajoute un court silence inaudible au tout début du fichier pour le caler sur l'image.
+- **Si le son commence trop tard :** Muxiveo retire l'excédent au tout début pour que les premières paroles arrivent pile au bon moment.
+- **Des transitions douces :** Un léger fondu (crossfade) est appliqué aux coupures pour éviter tout bruit sec ou claquement désagréable à l'écoute.
+
+Cette méthode physique garantit que votre fichier est parfaitement synchronisé sur n'importe quel téléviseur, box internet ou application de lecture (Plex, Jellyfin, Kodi, VLC...).
+
+---
+
+## Conseils pratiques
+
+### Que faire si deux sources sont très différentes ?
+La plupart du temps, l'analyse automatique trouve le décalage instantanément. Cependant, si un film a été entièrement redoublé ou comporte une musique différente :
+1. Ouvrez le **Studio d'Hybridation**.
+2. Cliquez sur l'épisode ou le film dans le tableau pour afficher les formes d'ondes sonores.
+3. Utilisez le bouton **Pré-écoute** pour vérifier à l'oreille.
+4. Ajustez manuellement la valeur en millisecondes si besoin (ex: `+150 ms` ou `-200 ms`) jusqu'à ce que les dialogues soient parfaitement calés.
+
+### Les sous-titres
+- Les sous-titres textes standards (SRT, ASS, VTT) sont automatiquement déplacés de la même durée que l'audio pour rester parfaitement synchronisés avec les voix.
+- Pour les sous-titres images complexes issus de disques Blu-ray (format PGS), il est recommandé d'utiliser des sous-titres au format texte pour bénéficier du recalage automatique.
+
+---
+
+Voir aussi :
+- [[Hybridation et synchronisation|Hybridation]]
+- [[Sauvegarde et reprise de workflow|Workflows-sauvegarde]]

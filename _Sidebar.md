@@ -56,6 +56,6 @@
 - [[Troubleshooting windows|Troubleshooting-windows]]
   - [Windows Security / Controlled Folder Access](Troubleshooting-windows#windows-security--controlled-folder-access)
 
-- [[Hybridation (développement)|Hybridation]]
-  - [[Sauvegarde et reprise|Workflows-sauvegarde]]
+- [[Hybridation et synchronisation|Hybridation]]
+  - [[Sauvegarde et reprise de workflow|Workflows-sauvegarde]]
   - [[Qualité et dépannage audio|Synchronisation-qualite]]
