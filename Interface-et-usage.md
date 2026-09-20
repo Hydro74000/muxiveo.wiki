@@ -164,6 +164,8 @@ Une règle répond toujours à trois questions :
 - **Combien de pistes appliquer ?** C'est la **portée** : `best`, `first` ou `all`.
 - **Que faire sur ces pistes ?** Ce sont les actions : activer, désactiver, renommer, changer la langue, écrire des flags, créer une variante audio, ou donner une priorité d'ordre.
 
+> **Important :** le groupe d'une règle (`audio`, `subtitle`, `video`, etc.) sert à organiser les règles, à les activer/désactiver ensemble et à calculer leur priorité. Il ne filtre pas les pistes. Pour limiter une règle à l'audio, à la vidéo ou aux sous-titres, ajoutez toujours un critère obligatoire `type`.
+
 Un critère peut être **obligatoire** ou **préféré**.
 
 - **Obligatoire** : si la piste ne respecte pas ce critère, elle est exclue.

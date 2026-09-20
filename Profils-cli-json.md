@@ -95,6 +95,8 @@ L'extension `.json` est optionnelle.
 }
 ```
 
+Dans `rules[]`, `group_id` rattache la règle à un groupe pour l'affichage, l'activation et la priorité. Il ne remplace pas les critères de matching : une règle `group_id: "subtitle"` peut encore matcher une piste audio si `match` ne contient pas de critère `type`. Ajoutez donc explicitement `{"field": "type", "op": "is", "value": "audio"}` ou `subtitle`/`video` quand la règle doit viser un type précis.
+
 ## Conditions `expr`
 
 Une condition peut utiliser `value` ou `expr`.
