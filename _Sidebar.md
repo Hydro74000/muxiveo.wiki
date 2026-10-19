@@ -3,6 +3,7 @@
 - [[Accueil|Home]]
   - [Vue rapide](Home#vue-rapide)
   - [Fonctionnalités documentées](Home#fonctionnalités-documentées)
+- [♡ Soutenir Muxiveo via PayPal](https://paypal.me/muxiveo)
 - [[Choisir son workflow|Choisir-son-workflow]]
 - [[Encodage vidéo et HDR|Encodage-video-et-HDR]]
 - [[HDR Studio|HDR-Studio]]
@@ -78,4 +79,3 @@
   - [[Qualité et dépannage audio|Synchronisation-qualite]]
 
 - [Discord Muxiveo](https://discord.gg/YGAjNjZHQC)
-- [Soutenir Muxiveo via PayPal](https://paypal.me/muxiveo)

@@ -2,6 +2,8 @@
 
 Muxiveo permet de préparer des fichiers vidéo, de remuxer sans recomprimer l’image, de réencoder, de synchroniser des pistes provenant de plusieurs éditions et de travailler les métadonnées HDR. Les traitements se déroulent sur votre machine, dans l’interface graphique ou en ligne de commande.
 
+> ♡ **[Soutenir le développement de Muxiveo via PayPal](https://paypal.me/muxiveo)**
+
 ## Vue rapide
 
 | Votre objectif | Outil | Guide |
@@ -57,5 +59,3 @@ _HDR Studio affiche les courbes et les contrôles HDR. Exemple avec données de 
 - [[Dépannage Windows|Troubleshooting-windows]]
 
 Pour échanger avec la communauté, rejoignez le [Discord Muxiveo](https://discord.gg/YGAjNjZHQC).
-
-Pour soutenir le développement du projet, vous pouvez [faire un don à Muxiveo via PayPal](https://paypal.me/muxiveo).
