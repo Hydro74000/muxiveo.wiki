@@ -1,3 +1,3 @@
-Documentation générée depuis les sources utilisateur de `Hydro74000/muxiveo` le 2026-05-18.
+Documentation utilisateur de Muxiveo · [[Choisir son workflow|Choisir-son-workflow]] · [[HDR Studio|HDR-Studio]] · [[Plugins]] · [[Mises à jour|Mises-a-jour]]
 
-Dépôt principal : https://github.com/Hydro74000/muxiveo
+[Communauté Discord Muxiveo](https://discord.gg/YGAjNjZHQC) · [Code source](https://github.com/Hydro74000/Muxiveo)

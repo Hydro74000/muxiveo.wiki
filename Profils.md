@@ -48,7 +48,7 @@ Les profils GUI sont enregistrés ici :
 | Page | Ce que vous y trouverez |
 |---|---|
 | [Éditeur et règles](Profils-editeur-et-regles) | Anatomie d'une règle, portée `best` / `first` / `all`, priorités, conflits, ordre |
-| [Critères et expressions](Profils-criteres-expressions) | Critères obligatoires/préférés, mini-syntaxe `&`, `|`, parenthèses, guillemets et échappements |
+| [Critères et expressions](Profils-criteres-expressions) | Critères obligatoires/préférés, mini-syntaxe `&`, `\|`, parenthèses, guillemets et échappements |
 | [Actions et keywords](Profils-actions-keywords) | Actions disponibles, patterns de titres, liste des keywords et templates de sortie |
 | [Aliases et langues](Profils-aliases-langues) | Aliases génériques/ciblés, compatibilité `codec_names`, rendu régionalisé de `{lang_name}` |
 | [CLI et JSON](Profils-cli-json) | Utilisation des profils avec `muxiveo --cli`, `python3 main.py --cli`, exemples JSON |
@@ -61,7 +61,7 @@ Objectif : garder une piste audio française EAC3 ou AC3, préférer Atmos si pr
 |---|---|
 | Type | `audio` |
 | Langue | `fr-FR` |
-| Codec | `EAC3 | AC3` |
+| Codec | `EAC3 \| AC3` |
 | Keyword préféré | `{atmos}` |
 | Portée | `best` |
 | Titre | `{lang_name} {codec} {channels} {audio_object}` |

@@ -188,3 +188,7 @@ muxiveo --cli batch --template exact-job.json --input-dir "Serie" --output-dir "
 Utilisez un exact job quand la structure des sources est stable. Utilisez un
 profil décisionnel quand les sources varient mais que vos décisions restent les
 mêmes.
+
+## Déplacer un profil ou un projet JSON
+
+Les documents sont lus en UTF-8, avec ou sans BOM. Les chemins relatifs d’un job sont résolus depuis son dossier, pas depuis le terminal. Les valeurs `NaN` et `Infinity` sont refusées. Les profils enregistrés sont retrouvés par leur nom exact ; une erreur de lecture est signalée. Validez le document avant de lancer un lot. Voir [[CLI headless|CLI-headless]].

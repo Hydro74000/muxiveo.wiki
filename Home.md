@@ -1,52 +1,59 @@
 # Muxiveo
 
-FULL Vibecoded App for Proof of Concept - no human code, only human prompts and eyes.
-
-Interface graphique pour préparer des fichiers vidéo, remuxer sans perte, réencoder avec `ffmpeg` (et `NVencC` en option pour NVidia), et fusionner des métadonnées Dolby Vision / HDR10+.
-
-Cette documentation correspond à **Muxiveo v3.0.0**.
+Muxiveo permet de préparer des fichiers vidéo, de remuxer sans recomprimer l’image, de réencoder, de synchroniser des pistes provenant de plusieurs éditions et de travailler les métadonnées HDR. Les traitements se déroulent sur votre machine, dans l’interface graphique ou en ligne de commande.
 
 ## Vue rapide
 
-| Outil | Usage | Qualité |
-|-------|-------|---------|
-| **Conteneur & Encodage** | sélectionner les pistes, les réordonner, éditer langue/titre/flags, gérer titre/tags/chapitres/pièces jointes, enrichir les tags via TMDB/IMDb, puis copier ou réencoder | copie = sans perte, encodage = avec recompression |
-| **Fusion DoVi / HDR10+** | injecter les métadonnées HDR d'un fichier source dans le flux vidéo HEVC d'un autre fichier | sans perte |
+| Votre objectif | Outil | Guide |
+|---|---|---|
+| Choisir les pistes, langues, titres, chapitres et pièces jointes d’un MKV | **Conteneur**, vidéo en **Copy** | [Interface et usage](Interface-et-usage) |
+| Réduire le poids, changer de codec ou filtrer l’image | **Encodage**, encodeurs logiciels ou matériels | [Encodage vidéo et HDR](Encodage-video-et-HDR) |
+| Assembler une vidéo de référence avec l’audio ou les sous-titres d’une autre édition | **Hybridation**, contrôle du calage et des coupures | [Hybridation et synchronisation](Hybridation) |
+| Inspecter le HDR, comparer deux éditions ou corriger leurs métadonnées | **HDR Studio** | [HDR Studio](HDR-Studio) |
+| Transférer Dolby Vision/HDR10+ depuis une édition alignée | **Fusion DoVi / HDR10+** | [Interface et usage](Interface-et-usage#fusion-dovi--hdr10) |
+| Augmenter la fluidité ou intégrer l’apport d’une couche FEL | **Extensions**, puis **Encodage** | [MVO-RIFE](Plugin-MVO-RIFE), [Merge FEL](Plugin-Merge-FEL) |
+| Automatiser les choix et traiter plusieurs fichiers | **Profils** et **CLI** | [Profils](Profils), [CLI headless](CLI-headless) |
 
-> Les panneaux **Remuxage** et **Encodage** forment un seul workflow. Le panneau Remuxage prépare le conteneur ; le panneau Encodage décide comment traiter la vidéo et l'audio.
+![Studio d’Hybridation Muxiveo](assets/img/Muxiveo-fr-11.png)
 
-**Drag-and-drop global** : n'importe quel fichier média peut être déposé directement sur la fenêtre principale, quelle que soit la page active. Les formats sources supportés sont centralisés dans `core/file_types.py` (MKV, MP4, MOV, M4V, AVI, TS, M2TS, WEBM, HEVC brut, SRT, etc.).
+## Commencer
 
-**Ouverture système** : l'application se déclare comme candidate dans les menus "Ouvrir avec..." sur Linux (AppImage), Windows (.exe) et macOS (.app), sans devenir l'application par défaut. Quand elle est lancée avec un fichier, celui-ci est chargé automatiquement comme source.
+Installez Muxiveo en suivant [[Installation]], puis vérifiez les outils dans le **Tableau de bord**. Le guide [[Choisir son workflow|Choisir-son-workflow]] vous oriente selon le résultat souhaité.
+
+**Conteneur** choisit ce que le MKV conservera ; **Encodage** définit le traitement de chaque piste. Garder la vidéo en **Copy** évite sa recompression. Recadrer, filtrer, interpoler ou reconstruire le FEL demande un réencodage.
+
+Déposez vos médias sur la fenêtre ou ouvrez-les avec le menu système **Ouvrir avec…**. Choisissez les pistes et la destination, vérifiez l’aperçu, puis utilisez le bouton d’exécution au-dessus du journal. Vous pouvez [[sauvegarder votre workflow|Workflows-sauvegarde]] pour le reprendre plus tard.
 
 ## Fonctionnalités documentées
 
-- Documentation alignée sur **Muxiveo**, avec le dépôt `Hydro74000/muxiveo` et le wiki `muxiveo.wiki`.
-- Workflow **Conteneur & Encodage** unifié : remux `ffmpeg`, encodage logiciel ou matériel, offload GPU, TMDB, covers, `.nfo`, pièces jointes, chapitres et patch Matroska `MuxingApp`.
-- Profils décisionnels : éditeur low-code, groupes/règles, critères obligatoires ou préférés, expressions `&` / `|`, aliases, keywords, ordre de pistes et application GUI/CLI.
-- CLI headless enrichi : schéma JSON public, `exact-job`, `decision-profile`, validation/preview JSON, batch par dossier, `--auto-tmdb`, `--output-template`, `--summary` et logs JSON Lines.
-- Synchronisation audio : calcul de décalage multi-source, offsets visibles par piste, réécriture physique optionnelle des offsets et stratégies audio avancées pour TrueHD/MLP, DTS/DTS-HD/DTS:X, EAC3+JOC/Atmos, PCM/LPCM, lossless et lossy.
-- Distribution : binaires renommés Muxiveo, AppImage, DMG macOS, installateur Windows, metadata AppStream et intégration Homebrew Linux/macOS.
+- **Pistes et conteneur** : langues, titres, drapeaux, chapitres, tags, jaquettes et pièces jointes ; assemblage Matroska natif ou FFmpeg selon le réglage.
+- **Encodage vidéo et audio** : qualité, débit ou taille cible ; codecs logiciels et matériels selon la machine, variantes audio et filtres.
+- **Hybridation** : appariement d’épisodes, analyse acoustique, conversion de cadence PAL/Cinéma, calibration des coupures et contrôle par formes d’onde et pré-écoute.
+- **HDR** : conservation ou transformation, inspection et comparaison, luminance, correction sans réencodage et analyse de l’apport FEL.
+- **Plugins** : interpolation MVO-RIFE, accélération NVIDIA TensorRT et reconstruction Merge FEL, installables depuis Extensions.
+- **Profils et automatisation** : règles réutilisables de sélection des pistes, jobs JSON et traitements par lots.
 
-## Focus profils
+![HDR Studio : courbes de luminance et simulation du téléviseur](assets/img/Muxiveo-fr-hdr-luminance.png)
 
-Le chapitre [[Profils]] est une section de référence à part entière. Il couvre l'éditeur low-code, les critères avec expressions, les aliases, le rendu régionalisé des langues et l'utilisation CLI/JSON.
-
-<img src="assets/profiles/profile-lifecycle.svg" alt="Cycle d'application d'un profil Muxiveo" width="760">
+_HDR Studio affiche les courbes et les contrôles HDR. Exemple avec données de démonstration ; voir le [[guide HDR Studio|HDR-Studio]]._
 
 ## Navigation
 
+- [[Choisir son workflow|Choisir-son-workflow]]
 - [[Installation]]
 - [[Interface et usage|Interface-et-usage]]
+- [[Encodage vidéo et HDR|Encodage-video-et-HDR]]
+- [[HDR Studio|HDR-Studio]]
+- [[Hybridation et synchronisation|Hybridation]]
+- [[Sauvegarde et reprise|Workflows-sauvegarde]]
+- [[Plugins et extensions|Plugins]]
 - [[Profils]]
-  - [[Éditeur et règles|Profils-editeur-et-regles]]
-  - [[Critères et expressions|Profils-criteres-expressions]]
-  - [[Actions et keywords|Profils-actions-keywords]]
-  - [[Aliases et langues|Profils-aliases-langues]]
-  - [[CLI et JSON|Profils-cli-json]]
-- [[Thèmes et localisation|Themes-et-localisation]]
 - [[Configuration]]
+- [[Thèmes et localisation|Themes-et-localisation]]
 - [[Workflows]]
 - [[CLI headless|CLI-headless]]
+- [[Mises à jour|Mises-a-jour]]
 - [[Outils externes|Outils-externes]]
-- [[Troubleshooting windows|Troubleshooting-windows]]
+- [[Dépannage Windows|Troubleshooting-windows]]
+
+Pour échanger avec la communauté, rejoignez le [Discord Muxiveo](https://discord.gg/YGAjNjZHQC).

@@ -1,151 +1,81 @@
 # Workflows
 
-## Conteneur & Encodage — Routage global
+Un workflow rassemble vos sources, les pistes retenues, les réglages et la destination. Choisissez le parcours qui correspond au résultat souhaité ; le bouton commun au-dessus du journal lance l’opération prête dans le panneau actif.
 
-```mermaid
-flowchart TD
-    A["Sources MKV, MP4 ou SRT"] --> B["Inspection via ffprobe"]
-    B --> C["Edition conteneur dans RemuxPanel"]
-    C --> D["Options video, audio et HDR dans EncodePanel"]
-    D --> E{"Video copy<br/>Audio copy<br/>Aucune transformation HDR"}
+## Conteneur et remuxage
 
-    E -->|Oui| R0["WORKFLOW TYPE - REMUX"]
-    R0 --> R1["Workflow remux FFmpeg"]
-    R1 --> Z["Sortie MKV"]
+Pour changer les pistes, leurs langues ou les informations d’un fichier en conservant l’image :
 
-    E -->|Non| E0["WORKFLOW TYPE - ENCODE"]
-    E0 --> E1["Workflow encode FFmpeg"]
-    E1 --> Z
-```
+1. Ajoutez les sources dans **Conteneur**.
+2. Sélectionnez et ordonnez les pistes ; réglez titres, langues et drapeaux.
+3. Choisissez les chapitres, les tags et les pièces jointes à conserver ou ajouter.
+4. Laissez la vidéo en **Copy** dans **Encodage**.
+5. Vérifiez le nom de sortie et lancez le traitement.
 
-## Backend remux `ffmpeg` — Branches internes
+La copie ne recomprime pas l’image. Une conversion audio, une synchronisation physique ou une conversion de sous-titres peut néanmoins demander une préparation des pistes concernées. Voir [[Interface et usage|Interface-et-usage#conteneur--encodage]].
 
-```mermaid
-flowchart TD
-    A["WORKFLOW TYPE - REMUX"] --> B["STEP 1 - Validation configuration"]
-    B --> C["STEP 2 - Préparation workspace, attachments et cover TMDB"]
-    C --> D["STEP 3 - Analyse mapping pistes + pre-scan de risque<br/>extraction attached_pic si présent"]
-    D --> E{"Risque multi-source<br/>strict interleave"}
-    E -->|Oui| F["STEP 4 - Synchronisation timeline multi-source<br/>FIFO, Named Pipe ou fallback fichier"]
-    E -->|Non| G["STEP 4 - Synchronisation timeline non requise"]
-    F --> H["STEP 5 - Chapitres : override FFMetadata ou copie source"]
-    G --> H
-    H --> I["STEP 6 - Construction de la commande ffmpeg remux"]
-    I --> J["STEP 7 - Exécution du remux ffmpeg"]
-    J --> K["STEP 8 - Post-action : Patch MuxingApp + Cleanup"]
-    K --> L["Sortie MKV"]
-```
+## Choisir le muxage Matroska
 
-## Encode workflow — Branches internes
+| Réglage | Comportement |
+|---|---|
+| **Auto** | Utilise le muxer natif lorsque le projet est compatible, sinon FFmpeg avec une explication dans le journal |
+| **Natif** | Utilise le muxer intégré ; refuse une opération non prise en charge |
+| **FFmpeg** | Utilise FFmpeg pour l’assemblage |
 
-```mermaid
-flowchart TD
-    A["WORKFLOW TYPE - ENCODE"] --> B["STEP 1 - Validation configuration"]
-    B --> C["STEP 2 - Préparation workspace et attachments"]
-    C --> D["STEP 3 - Normalisation des options HDR dynamiques"]
-    D --> E["STEP 4 - Routage du workflow"]
-    E --> F{"Injection fichier<br/>DoVi ou HDR10+<br/>nécessaire"}
+Le muxer natif ne nécessite pas MKVToolNix. FFmpeg reste nécessaire pour les encodages et certaines préparations. Le choix global se fait dans [[Configuration]] ; un job ou une commande CLI peut le préciser pour un traitement.
 
-    F -->|Oui| K["STEP 5 - Extraction des metadata dynamiques<br/>DoVi et ou HDR10+"]
-    K --> L["STEP 6 - Encodage vidéo seule vers enc.hevc"]
-    L --> M["STEP 7 - Injection HDR10+ et ou DoVi"]
-    M --> N["STEP 8 - Encapsulation timeline vidéo injectée"]
-    N --> O["STEP 9 - Reconstruction finale MKV<br/>Sync timeline si risque détecté"]
+## Encodage vidéo et audio
 
-    F -->|Non| G["STEP 5 - Construction de la commande ffmpeg<br/>sortie directe"]
-    G --> H["STEP 6 - Préparation sync/remap + commande(s)"]
-    H --> P{"Quality mode = SIZE"}
-    P -->|Oui| Q["STEP 7 - Exécution ffmpeg en 2 passes<br/>sync timeline si risque détecté"]
-    P -->|Non| R["STEP 7 - Exécution ffmpeg en single pass<br/>sync timeline si risque détecté"]
+![Quand copier les pistes, réencoder les pixels ou corriger le HDR](assets/guides/workflow-choice.svg)
 
-    O --> Z["Sortie MKV"]
-    Q --> Z
-    R --> Z
-```
 
-Lecture rapide :
-- Les demandes `copy_hdr10plus` et `copy_dv` sont évaluées après normalisation source.
-- L'injection "fichier" n'est requise que si une copie DoVi ou HDR10+ reste demandée et que la vidéo n'est pas en `copy`.
-- Si `codec=copy` avec injection désactivée, le workflow reste en sortie directe ffmpeg (STEP 5-7), y compris si l'audio est réencodé.
-- Le 2-pass n'existe que dans le chemin direct (`quality_mode=SIZE`, `codec!=copy`).
-- Le chemin injection utilise `enc.hevc`, puis `enc_wrapped.mkv`, puis un remux final ffmpeg (STEP 5-9).
-- La sync timeline multi-source est activée uniquement en cas de risque détecté par pre-scan ffprobe ; sinon le flux reste en chemin direct.
-- En mode TMDB, la cover est résolue en URL lors de la recherche puis téléchargée uniquement au lancement du workflow.
+Réencodez pour réduire le poids, changer de codec ou modifier l’image.
+
+1. Préparez les pistes dans **Conteneur**.
+2. Dans **Encodage**, choisissez un codec et un objectif de qualité, de débit ou de taille.
+3. Réglez dimensions, profondeur, filtres et métadonnées HDR.
+4. Si nécessaire, activez la reconstruction [[Merge FEL|Plugin-Merge-FEL]] ou l’[[interpolation MVO-RIFE|Plugin-MVO-RIFE]].
+5. Vérifiez l’aperçu et testez un extrait avant un traitement long.
+
+La reconstruction FEL précède les filtres et l’interpolation. Conserver le RPU Dolby Vision est un choix distinct. La taille cible porte sur le fichier complet en **Mio**, audio et conteneur compris ; les postes estimés ou inconnus sont signalés. Voir [[Encodage vidéo et HDR|Encodage-video-et-HDR]].
+
+## Hybridation et synchronisation
+
+Pour réunir la vidéo d’une édition et les pistes d’une autre :
+
+1. Ouvrez **Hybridation** et choisissez les références, les donneurs et la sortie.
+2. Vérifiez l’appariement, notamment les numéros d’épisodes et le modèle de pistes retenues.
+3. Lancez l’analyse acoustique, appliquez un décalage manuel connu ou choisissez aucune synchronisation pour des pistes déjà alignées.
+4. Contrôlez les formes d’onde, la pré-écoute, la cadence et les éventuelles coupures.
+5. Réglez les informations et le nom de sortie, puis lancez l’hybridation.
+
+Une édition avec des coupures ou une vitesse différente ne se corrige pas toujours avec un décalage constant. Le guide [[Hybridation]] explique la calibration et les contrôles utiles.
+
+## Inspecter et corriger le HDR
+
+Dans [[HDR Studio|HDR-Studio]], ouvrez une piste vidéo puis choisissez le niveau d’examen : en-têtes, métadonnées dynamiques ou mesure de l’image avec une extension compatible. Vous pouvez comparer une seconde édition et exporter le rapport.
+
+Pour corriger des métadonnées sans réencoder, préparez les changements dans **Édition**, choisissez une destination distincte, puis utilisez **Écrire le fichier corrigé** dans la barre d’exécution commune. Cette correction concerne les sources HEVC en MKV ou en flux brut.
 
 ## Fusion DoVi / HDR10+
 
-```mermaid
-flowchart TD
-    A([Film 1 + Film 2]) --> B[Validation<br/>fichiers, extensions, outils,<br/>HEVC Film 1/2, HDR dans Film 2]
-    B --> C[Comparaison frame count<br/>tolerance <= 4]
-    C --> D{Film 2 = MKV<br/>et DoVi + HDR10+ ?}
+Le panneau **Fusion DoVi / HDR10+** transfère les métadonnées d’une édition HEVC vers la vidéo d’une autre.
 
-    D -->|Oui| E1[Phase 1 parallel<br/>extract HEVC Film 1 si MKV<br/>+ extract HEVC Film 2]
-    E1 --> E2[Phase 2 parallel<br/>extract RPU + HDR10+<br/>depuis film2.hevc]
-    D -->|Non| E3[Extraction parallel directe<br/>HEVC Film 1 si MKV<br/>+ RPU/HDR10+ depuis Film 2]
+1. Choisissez **Film 1**, qui fournit l’image et les pistes à conserver.
+2. Choisissez **Film 2**, qui fournit les métadonnées Dolby Vision, HDR10+ ou les deux.
+3. Vérifiez que les éditions sont alignées image par image et choisissez les métadonnées à injecter.
+4. Indiquez la sortie, lancez la fusion et contrôlez sa lecture.
 
-    E2 --> F
-    E3 --> F
+Par défaut, les nombres d’images doivent correspondre. Une option explicite permet de retirer au plus quatre trames de métadonnées excédentaires en fin de flux ; une source de métadonnées plus courte est refusée. Des comptages égaux ne prouvent pas l’alignement du montage. Cette fusion ne reconstruit pas l’apport FEL dans les pixels : voir [[Merge FEL|Plugin-Merge-FEL]] pour cet objectif.
 
-    F{DoVi présent ?}
-    F -->|Oui| G[dovi_tool inject-rpu]
-    F -->|Non| H
-    G --> H
+## Protection des fichiers
 
-    H{HDR10+ présent ?}
-    H -->|Oui| I[hdr10plus_tool inject]
-    H -->|Non| J
-    I --> J
+Les traitements préparent un fichier candidat et le valident avant de le placer à la destination finale. Les dossiers de travail d’opérations actives sont protégés du nettoyage. Prévoyez de la place dans le dossier de travail et à côté de la sortie.
 
-    J{DoVi présent ?}
-    J -->|Oui| K[Vérification RPU frames]
-    J -->|Non| L
-    K --> L
+Un remplacement de sortie doit être autorisé. Si un autre traitement ou logiciel modifie la destination entre-temps, Muxiveo peut refuser de la remplacer et indiquer où se trouve le candidat conservé. Les collisions de noms au sein d’un batch sont refusées, même avec `--force` ; choisissez un modèle qui distingue les épisodes ou les sources.
 
-    L[ffmpeg final<br/>vidéo injectée + audio/subs/metadata Film 1<br/>map_metadata/map_chapters] --> M[Nettoyage]
-    M --> N([Sortie MKV])
-```
+En cas d’échec, consultez le journal avant de relancer. Un repli signalé, notamment sur la couche de base sans FEL, peut produire un résultat différent de l’objectif initial.
 
-## Inspection d'un fichier (ffprobe + mediainfo)
+## Sauvegarder et automatiser
 
-```mermaid
-flowchart TD
-    A([Fichier à inspecter]) --> B{Fichier accessible ?}
-    B -->|Non| X[Arrêt avec erreur]
-    B -->|Oui| C[Analyse de base avec ffprobe]
-
-    C --> D{Analyse exploitable ?}
-    D -->|Non| Y[Arrêt avec erreur]
-    D -->|Oui| E[Création de la fiche média<br/>en une seule lecture ffprobe<br/>pistes chapitres attachments<br/>infos globales et tags]
-
-    E --> F[Tentative d'enrichissement mediainfo<br/>en une seule lecture<br/>frame count et détails HDR DoVi]
-    F --> H{Frame count encore absent ?}
-    H -->|Oui| H1[Nouvelle tentative simple<br/>via mediainfo]
-    H -->|Non| I
-    H1 --> I
-
-    I --> J{Fichier Matroska ou WebM ?}
-    J -->|Oui| J1[Enrichissement MKV<br/>langues detaillees language-ietf<br/>et comptage des tags]
-    J -->|Non| K
-    J1 --> K[Normalisation des langues<br/>pour obtenir des valeurs cohérentes]
-
-    K --> L{Vidéo principale présente ?}
-    L -->|Non| Z[Fiche finale retournée]
-    L -->|Oui| M[Détection HDR]
-
-    M --> N{Métadonnées HDR visibles<br/>directement dans ffprobe ?}
-    N -->|Oui| Q[Détermination du type HDR]
-    N -->|Non ou incomplet| O[Essai d'enrichissement HDR<br/>avec mediainfo]
-    O --> P{Réponse suffisante ?}
-    P -->|Oui| Q
-    P -->|Non| R[Dernier recours<br/>analyse plus fine par images]
-    R --> Q
-
-    Q --> S[Classement final<br/>Dolby Vision + HDR10+<br/>Dolby Vision<br/>HDR10+<br/>HDR10<br/>HLG<br/>SDR]
-    S --> T[Mise à jour de la vidéo principale]
-    T --> Z[Fiche finale retournée<br/>prête pour affichage et workflows]
-```
-
-| Fiche media produite par l inspection |
-|---|
-| **Identité générale** : chemin du fichier, format du conteneur, durée totale, taille, débit global, titre du conteneur, tags globaux utiles.<br><br>**Pistes vidéo** : index, codec, résolution, framerate, profondeur de couleur, infos colorimétriques, type HDR détecté, détails Dolby Vision si disponibles, langue, titre, durée, débit.<br><br>**Pistes audio** : index, codec, nombre de canaux, layout `stereo/5.1/7.1`, fréquence d'échantillonnage, débit, langue, titre, durée, indicateurs utiles comme Atmos ou DTS:X quand ils peuvent être déduits.<br><br>**Pistes de sous-titres** : index, codec, langue, titre, drapeaux `forced` et `default`.<br><br>**Chapitres** : liste des chapitres avec position temporelle et nom.<br><br>**Attachments** : cover, polices et autres ressources embarquées avec nom, type MIME, taille si disponible, et indication `attached_pic` pour les images de couverture intégrées comme flux vidéo.<br><br>**Enrichissement MKV/WebM** : comptage des tags globaux, récupération prioritaire des langues détaillées `language-ietf` quand elles existent, avec repli sur `language` sinon.<br><br>**Normalisation finale** : harmonisation des langues vers une forme plus cohérente et exploitable dans l'interface et les workflows suivants.<br><br>**Enrichissement optionnel via mediainfo** : frame count si disponible, confirmation ou enrichissement des métadonnées HDR, et détails Dolby Vision supplémentaires quand `ffprobe` ne les expose pas assez. |
+Le bouton **Workflow** permet de sauvegarder et charger le projet, ou de reprendre la dernière session. Les [[profils|Profils]] automatisent la sélection des pistes ; la [[CLI|CLI-headless]] permet de réutiliser les projets et de traiter des lots. Voir [[Sauvegarde et reprise|Workflows-sauvegarde]].

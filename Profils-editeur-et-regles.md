@@ -6,6 +6,8 @@ L'éditeur de profils est l'interface low-code des `decision-profile`. Il sert �
 
 ## Éditeur low-code
 
+![Éditeur de Profils de décision](assets/img/Muxiveo-fr-14.png)
+
 Dans le panneau Remux, **Éditer profil** ouvre une fenêtre dédiée :
 
 - panneau gauche : groupes et règles ;

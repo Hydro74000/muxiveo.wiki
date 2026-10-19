@@ -2,7 +2,7 @@
 
 ## Prérequis
 
-- **Python 3.10+**
+- **Python 3.10+ (installation depuis les sources)**
 
 `setup.py` installe ensuite **tous les autres prérequis** pour **Windows**, **Linux Fedora / RHEL**, **Linux Debian / Ubuntu** et **macOS**, y compris **PySide6** et les outils externes nécessaires.
 
@@ -11,21 +11,29 @@
 Depuis les releases, récupérer le binaire associé à votre OS.
 
 AppImage Linux : un gestionnaire type Gear Lever est recommandé pour maintenir les applications à jour. 
-L'appimage AllInc inclue toutes les dépendances.
+L’AppImage AllInc embarque les dépendances et l’interpolation MVO-RIFE. Les noms précis des fichiers et les fonctions disponibles dépendent de la release choisie.
 
 | Cible | Binaire | 
 |-------|----------|
-| AppImage Linux | `Muxiveo-x86_64_allinc-<version>.AppImage` + `dist/releases/Muxiveo-x86_64_allinc-<version>.AppImage.zsync` |
+| AppImage Linux | `Muxiveo-x86_64_allinc-<version>.AppImage` + `Muxiveo-x86_64_allinc-<version>.AppImage.zsync` |
 | Package macOS natif | `Muxiveo-<version>.dmg` |
-| Installateur Windows | `dist/releases/Muxiveo-Setup-<version>.exe` |
+| Installateur Windows | `Muxiveo-Setup-<version>.exe` ou `Muxiveo-Setup-AllInc-<version>.exe` |
 | Release Homebrew Linux/macOS (preview)| `brew tap Hydro74000/muxiveo && brew install Muxiveo` |
 
+
+## Paquets standard, tout inclus et extensions
+
+Sous Windows, choisissez le paquet **standard** si vous préférez installer ou retrouver les outils au premier lancement, ou **AllInc** pour les outils embarqués. Une archive **portable tout inclus** est également proposée ; les réglages et extensions restent dans le dossier utilisateur. L’exécutable **Muxiveo-cli.exe** fournit une vraie console pour les scripts.
+
+Les paquets tout inclus embarquent MVO-RIFE. TensorRT s’installe séparément depuis **Extensions**, sur les machines compatibles et après acceptation de la licence NVIDIA. Voir [[Plugins]]. Les extensions installées dans le dossier utilisateur prennent le dessus sur la version embarquée.
+
+Choisissez Stable ou Unstable selon votre besoin ; voir [[Mises à jour|Mises-a-jour]].
 
 ## Cloner le dépôt
 
 ```bash
-git clone <url-du-depot>
-cd muxiveo
+git clone https://github.com/Hydro74000/Muxiveo.git
+cd Muxiveo
 ```
 
 ## Installer les dépendances et les outils
@@ -34,13 +42,13 @@ Le script `setup.py` installe automatiquement :
 
 | Catégorie | Installé par `setup.py` |
 |-----------|-------------------------|
-| Dépendance Python | `PySide6` |
+| Dépendances Python | versions compatibles de `requirements.txt`, dont `PySide6` et `pymediainfo` |
 | Outils système | `ffmpeg`, `ffprobe`, `mediainfo` |
 | Outils GitHub | `dovi_tool`, `hdr10plus_tool` |
 | Notes plateforme | Debian/Ubuntu via `apt`, Fedora/RHEL via `dnf`, macOS via Homebrew, Windows via `winget` + binaires locaux |
 
 > `setup.py` renseigne `config.ini` avec les chemins détectés.  
-> Emplacement de `config.ini` : Linux/macOS `~/.config/Muxiveo/config.ini` (XDG), Windows dev `./config.ini`, Windows packagé `%APPDATA%\Muxiveo\config.ini`.
+> Emplacement de `config.ini` : Linux/macOS `~/.config/muxiveo/config.ini` (XDG), Windows dev `./config.ini`, Windows packagé `%APPDATA%\muxiveo\config.ini`.
 
 | Plateforme | Commande | Détails |
 |------------|----------|---------|

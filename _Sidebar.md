@@ -3,6 +3,20 @@
 - [[Accueil|Home]]
   - [Vue rapide](Home#vue-rapide)
   - [Fonctionnalités documentées](Home#fonctionnalités-documentées)
+- [[Choisir son workflow|Choisir-son-workflow]]
+- [[Encodage vidéo et HDR|Encodage-video-et-HDR]]
+- [[HDR Studio|HDR-Studio]]
+  - [Luminance et simulation](HDR-Studio#luminance-et-simulation-du-téléviseur)
+  - [Analyse FEL](HDR-Studio#fel--décider-si-la-reconstruction-est-utile)
+  - [Visualisateur et comparateur FEL](HDR-Studio#visualiser-et-comparer-un-moment-fel)
+  - [Comparer deux éditions](HDR-Studio#comparer-deux-éditions)
+  - [Corriger les métadonnées](HDR-Studio#écrire-une-copie-corrigée)
+- [[Plugins et extensions|Plugins]]
+  - [[Interpolation MVO-RIFE|Plugin-MVO-RIFE]]
+  - [[Accélération NVIDIA TensorRT|Plugin-TensorRT]]
+  - [[Modèles RIFE|Plugin-Modeles-RIFE]]
+  - [[Reconstruction Merge FEL|Plugin-Merge-FEL]]
+- [[Mises à jour|Mises-a-jour]]
 - [[Installation|Installation]]
   - [Prérequis](Installation#prérequis)
   - [Installation avec binaires](Installation#installation-avec-binaires-recommandée)
@@ -31,14 +45,17 @@
   - [Buffer RAM](Configuration#buffer-ram)
   - [Outils configurables](Configuration#outils-configurables)
 - [[Workflows|Workflows]]
-  - [Conteneur & Encodage](Workflows#conteneur--encodage--routage-global)
-  - [Backend remux ffmpeg](Workflows#backend-remux-ffmpeg--branches-internes)
-  - [Encode workflow](Workflows#encode-workflow--branches-internes)
+  - [Conteneur & Encodage](Workflows#conteneur-et-remuxage)
+  - [Backends Matroska](Workflows#choisir-le-muxage-matroska)
+  - [Encodage vidéo et audio](Workflows#encodage-vidéo-et-audio)
   - [Fusion DoVi / HDR10+](Workflows#fusion-dovi--hdr10)
-  - [Inspection d'un fichier](Workflows#inspection-dun-fichier-ffprobe--mediainfo)
+  - [Inspection et correction HDR](Workflows#inspecter-et-corriger-le-hdr)
 - [[CLI headless|CLI-headless]]
   - [Lancement](CLI-headless#lancement)
   - [Commandes](CLI-headless#commandes)
+  - [Inspection HDR](CLI-headless#inspection-hdr)
+  - [Sous-titres embarqués](CLI-headless#sous-titres-embarqués-eia-608708)
+  - [Cas concrets et synchronisation](CLI-headless#cas-concrets-et-synchronisation-remux--hybridation)
   - [Contrat JSON](CLI-headless#contrat-json)
     - [sources](CLI-headless#sources)
     - [decision-profile](CLI-headless#decision-profile)
@@ -59,3 +76,5 @@
 - [[Hybridation et synchronisation|Hybridation]]
   - [[Sauvegarde et reprise de workflow|Workflows-sauvegarde]]
   - [[Qualité et dépannage audio|Synchronisation-qualite]]
+
+- [Discord Muxiveo](https://discord.gg/YGAjNjZHQC)

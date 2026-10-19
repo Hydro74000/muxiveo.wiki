@@ -9,7 +9,9 @@ L'application supporte deux thèmes visuels, sélectionnables dans le panneau Pa
 | `dark` (défaut) | fond sombre, accents bleus |
 | `light` | fond clair, contrastes adaptés |
 
-Le changement de thème est appliqué immédiatement sans redémarrage.
+Le nouveau thème est chargé à l’enregistrement. Un redémarrage est recommandé pour recolorer tous les panneaux déjà ouverts.
+
+Le réglage **Échelle de l’interface (%)** adapte la taille des éléments, de 50 à 200 %. Il est appliqué autant que possible immédiatement ; un redémarrage peut être proposé pour uniformiser l’affichage. Le menu latéral peut aussi démarrer en mode compact, et le journal être ouvert dès le lancement.
 
 ## Localisation
 

@@ -1,6 +1,18 @@
 # Interface et usage
 
+## Commande et journal communs
+
+Le bouton au-dessus du journal suit le panneau actif : **Remux & Encode**, **Hybrid Studio**, **Merge DoVi / HDR10+** ou **Écrire le fichier corrigé** dans HDR Studio. Si plusieurs opérations sont prêtes, la flèche permet de choisir celle à lancer. Pendant une exécution, le bouton et l’annulation restent associés au traitement en cours, même après un changement de panneau.
+
+![Commande commune et choix de l’opération](assets/img/Muxiveo-fr-operations.png)
+
+Le journal reçoit les messages de ces opérations. Son filtre conserve l’historique ; remonter dans les messages suspend le défilement automatique, que **Reprendre le défilement** réactive.
+
+Les captures utilisent des données de démonstration et des chemins fictifs. Les aperçus de progression illustrent l’interface.
+
 ## Tableau de bord
+
+![Tableau de bord Muxiveo](assets/img/Muxiveo-fr-01.png)
 
 Le tableau de bord affiche :
 
@@ -13,6 +25,9 @@ Le tableau de bord affiche :
 > Les encodeurs matériels ne sont pas marqués disponibles simplement parce qu'ils apparaissent dans `ffmpeg`. L'application lance un probe réel pour confirmer qu'ils fonctionnent. Les probes sont exécutés en parallèle pour minimiser le délai au démarrage.
 
 ## Conteneur & Encodage
+
+
+![Tableau des pistes Remux et synchronisation](assets/img/Muxiveo-fr-03.png)
 
 Le workflow unifié permet de :
 
@@ -33,19 +48,21 @@ Le workflow unifié permet de :
 - remplacer automatiquement le **titre du conteneur** par le titre formaté TMDB lors de la validation (film : `Titre (Année)`, série : `Titre - SxxExx - Titre épisode`)
 - choisir pour chaque piste audio un mode `copy`, `aac`, `eac3` ou `flac`
 - definir plusieurs traitements video lorsqu'un projet demande une preparation multi-pistes plus fine
-- choisir pour la vidéo `copy`, `libx265`, `libx264`, `libsvtav1`, `NVENC`, `AMF`, `VAAPI` ou `QSV` — avec support complet **HEVC**, **H.264** et **AV1** sur chaque famille matérielle
-- presets dédiés par famille matérielle : `NVENC_PRESETS` (p1-p7 + slow/medium/fast/hp/hq), `VAAPI_PRESETS` (compression_level 0-7), `QSV_PRESETS` (veryslow → veryfast), `AMF_PRESETS` (quality/balanced/speed)
+- choisir pour la vidéo `copy`, `libx265`, `libx264`, `libsvtav1`, `NVENC`, `AMF`, `VAAPI` ou `QSV` — avec **HEVC**, **H.264** et **AV1** selon les capacités réelles de la carte et du pilote
+- préréglages adaptés à l’encodeur détecté ; les choix disponibles dépendent de FFmpeg et du pilote
 - **offload matériel complet** : décodage GPU activé automatiquement quand un encodeur matériel compatible est sélectionné (`cuda` pour NVENC, `qsv` pour QSV, `vaapi` pour VAAPI, `d3d11va` pour AMF Windows) — le CPU n'est plus sollicité pour le décodage en chemin pur hardware
 - configuration VAAPI optimisée : `rc_mode CQP/VBR` selon le mode qualité, `compression_level` exposé via preset, `async_depth 4` pour maximiser le pipeline GPU
 - precheck `force-8bit` pour les cibles **H.264** afin d'eviter certains chemins incompatibles
-- backend de remux nominal : `ffmpeg`
+- choix du multiplexage : **Auto** (natif si compatible), **Natif** (strict) ou **FFmpeg**
 
 Modes d'exécution :
 
 | Condition | Mode | Outils utilisés |
 |-----------|------|-----------------|
-| vidéo en `copy`, audio en `copy`, aucune transformation HDR | **Remuxage pur** | `ffmpeg` (langues BCP47 via tag `language`, purge `language-ietf`, chapitres, tags globaux, pièces jointes, champ `Muxing Application`) |
-| tout autre cas | **Encodage** | `ffmpeg` en passe de sortie unique (encodage/remux final + chapitres, tags, langue/titre de pistes, `Muxing Application`) |
+| plan compatible natif | **Remuxage Matroska natif** | lecteur/writer EBML interne ; FFmpeg intervient seulement pour canonicaliser ou préparer une source si nécessaire |
+| fonction non transposable en mode `auto` | **Repli compatible** | backend `ffmpeg`, avec motif explicite dans les logs |
+| backend `native` forcé et fonction non transposable | **Échec strict** | aucune sortie finale et suppression du fichier `.partial` |
+| encodage demandé | **Encodage** | FFmpeg ou l'encodeur choisi prépare les pistes ; le plan de conteneur reste distinct |
 
 Les fichiers **SRT** peuvent être ajoutés comme sources séparées de sous-titres. Ils sont détectés automatiquement et intégrés dans le remux final avec le format correct (`srt`).
 
@@ -61,21 +78,20 @@ Synchronisation audio automatisée en multi-source :
 
 Cette synchronisation audio est un outil utilisateur pour **calculer le bon décalage entre sources**. Elle complète la synchronisation timeline interne du backend `ffmpeg`, qui intervient plus tard pendant l'exécution pour sécuriser le muxage multi-source et les offsets déjà définis.
 
-### Synchronisation réelle optionnelle
+Backend remux Matroska natif (sélectionné en `auto` si le plan le permet) :
 
-Lorsque la réécriture physique des offsets est activée dans les paramètres, Muxiveo peut matérialiser certains décalages au lieu de conserver uniquement un offset de muxage.
+- écrit exclusivement des sorties `.mkv` multi-pistes avec ordre, timecodes et payloads conservés ;
+- conserve les propriétés imbriquées des pistes, le lacing, les BlockGroups, HDR10/HDR10+/Dolby Vision, chapitres, tags ciblés et pièces jointes lorsque le plan les sélectionne ;
+- produit des UIDs stables et écrit d'abord `sortie.mkv.partial`, validé par le lecteur interne et `ffprobe`, avant renommage atomique ;
+- ne dépend d'aucun muxeur Matroska externe ;
+- canonicalise les conteneurs non Matroska en MKV temporaire par copie de flux avec FFmpeg ;
+- en mode `auto`, replie sur FFmpeg lorsque le diagnostic natif annonce une fonction non transposable ; `native` interdit ce repli.
 
-- Sous-titres texte : réécriture des timestamps quand le codec est supporté.
-- Audio simple `AAC`, `AC3`, `EAC3` sans objet : trim/silence puis réencodage selon la piste.
-- Audio avancé, si l'option dédiée est activée : stratégies expérimentales pour TrueHD/MLP, DTS/DTS-HD/DTS:X, EAC3+JOC/Atmos, PCM/LPCM, formats lossless et lossy.
-- Les pistes objet Atmos/DTS:X ne sont pas réencodées quand ce serait risqué ; Muxiveo garde alors un `Sync offset`.
-- L'interface affiche le mode prévu par piste : `Sync réelle`, `Sync réelle · audio réencodé`, `Sync réelle · audio avancé` ou `Sync offset`.
-
-Backend remux `ffmpeg` (par défaut) :
+Backend remux `ffmpeg` (forçable avec `mux_backend: "ffmpeg"`) :
 
 - sortie limitée à `MKV`
 - écrit la langue de piste en BCP47 sur `language` (ex. `fr-FR`) et purge le champ legacy `language-ietf` pour éviter les doublons incohérents
-- corrige au besoin les tags de langue Matroska en post-action, sans repasser par MKVToolNix
+- corrige au besoin les tags de langue Matroska en post-action, sans outil externe
 - permet la recopie ou l'édition des chapitres
 - permet d'écrire les tags globaux choisis
 - permet de recopier les pièces jointes source sélectionnées et d'ajouter des fichiers externes (cover incluse)
@@ -83,13 +99,16 @@ Backend remux `ffmpeg` (par défaut) :
 - télécharge la cover TMDB différée juste avant l'exécution (dans le dossier temporaire du process), puis nettoie ce dossier en fin de run
 - purge explicitement les balises techniques source `ENCODER` et `CREATION_TIME` avant écriture des métadonnées de sortie
 - n'écrit plus le tag libre `MUXING_APPLICATION` via `-metadata`
-- applique un patch binaire post-action (sans MKVToolNix) sur le header Matroska pour écrire **MuxingApp** (`0x4D80`) à la valeur unique `Muxiveo {version}` ; **WritingApp** (`0x5741`) reste intact
+- applique un patch binaire post-action sur le header Matroska pour écrire **MuxingApp** (`0x4D80`) à la valeur unique `Muxiveo {version}` ; **WritingApp** (`0x5741`) reste intact
 
-Limites connues du backend remux `ffmpeg` :
+Limites diagnostiquées :
 
-- pas de support des structures XML avancées de tags Matroska (cibles hiérarchiques fines)
-- pas d'édition du flag Matroska `track-enabled` (non exposé par FFmpeg)
-- la réécriture post-action reconstruit l'EBML du header si la valeur MuxingApp est plus longue que le champ existant ; en cas d'échec, le patch est ignoré avec warning
+- une piste chiffrée, une structure EBML illisible ou un sous-titre nécessitant OCR est refusé en `native` ;
+- les réécritures audio ou sous-titres peuvent être préparées avant l’assemblage natif ; le diagnostic du plan indique si un repli FFmpeg reste nécessaire ;
+- le backend FFmpeg historique ne garantit pas les structures avancées de tags ciblés ni `track-enabled` ;
+- l'équivalence annoncée avec les muxeurs de référence est sémantique, jamais octet à octet.
+
+![Panneau Encodage - Traitements vidéo et audio](assets/img/Muxiveo-fr-08.png)
 
 Les options HDR disponibles côté encodage sont :
 
@@ -104,6 +123,35 @@ Ergonomie du panneau :
 - progression "la plus lente" pour les preparations video multi-pistes, avec suivi plus detaille par traitement disponible
 - **suppression de source accélérée** via suivi incrémental (pas de rescan global à chaque retrait)
 - covers TMDB cliquables dans les résultats de recherche (aperçu grand format avant validation)
+
+
+Pour choisir la qualité, la taille cible, les filtres ou le traitement HDR, consultez [[Encodage vidéo et HDR|Encodage-video-et-HDR]]. L’interpolation dispose de son propre chapitre : [[Plugin MVO-RIFE|Plugin-MVO-RIFE]].
+
+## Sous-titres embarqués EIA-608/708
+
+Lorsqu’ils sont détectés dans la vidéo, ces sous-titres apparaissent comme une ligne **Sous-titre embarqué EIA-608/708** liée à la piste vidéo. Elle est décochée par défaut : le traitement demandera leur suppression. Cochez-la pour les conserver.
+
+Cette ligne représente des données incluses dans la vidéo, pas une piste de sous-titres autonome : sa langue et son titre ne s’éditent pas comme ceux d’un SRT. La suppression s’effectue sans réencoder l’image et préserve les métadonnées HDR/Dolby Vision. Elle ne retire pas les autres pistes de sous-titres et ne peut pas effacer du texte incrusté dans les pixels.
+
+Dans **Hybridation**, l’option **Supprimer les sous-titres embarqués EIA-608/708** devient disponible après détection sur une vidéo retenue. Voir aussi [[les options CLI|CLI-headless#sous-titres-embarqués-eia-608708]].
+
+
+![Table des pistes avec une ligne Sous-titre embarqué EIA-608/708](assets/img/Muxiveo-fr-closed-captions.png)
+
+_Les sous-titres embarqués détectés se présentent sur une ligne liée à la vidéo._
+
+## HDR Studio
+
+![Panneau HDR Studio dans la barre latérale](assets/img/Muxiveo-fr-hdr-overview.png)
+
+_Choix de la source, de la piste vidéo et des onglets d’inspection. Données de démonstration._
+
+
+Ouvrez **HDR Studio** dans la barre latérale, ou choisissez **Inspecter le HDR…** dans le menu contextuel d’une piste vidéo de Conteneur ou Encodage. Le panneau distingue la lecture des en-têtes, l’analyse des métadonnées dynamiques et la mesure de l’image.
+
+Ses onglets permettent de lire Dolby Vision/HDR10+, de comparer deux éditions, de simuler le tone mapping et d’évaluer l’apport FEL. **Édition** prépare une copie corrigée sans réencoder ; l’écriture se lance depuis la barre commune. Consultez le [[guide HDR Studio|HDR-Studio]] pour les prérequis, les contrôles et l’export HTML/JSON.
+
+Dans l’onglet **FEL**, un clic sur une vignette de moment ouvre le [visualisateur et comparateur](HDR-Studio#visualiser-et-comparer-un-moment-fel) : images sans/avec FEL en pleine définition, séparation mobile, zoom, exposition et carte des écarts.
 
 ## Profils
 
@@ -137,6 +185,8 @@ Les profils GUI sont enregistrés ici :
 ```
 
 ### Éditeur low-code
+
+![Éditeur de Profils de décision](assets/img/Muxiveo-fr-14.png)
 
 Dans le panneau Remux, **Éditer profil** ouvre une fenêtre dédiée :
 
@@ -344,7 +394,7 @@ Exemples :
 
 Si une valeur manque, Muxiveo l'omet et nettoie les espaces ou séparateurs inutiles.
 
-Keywords disponibles au premier lot :
+Keywords disponibles :
 
 ```text
 {type} {source_index} {track_index}
@@ -411,6 +461,9 @@ Utilisez un exact job quand la structure des sources est stable. Utilisez un pro
 
 ## Fusion DoVi / HDR10+
 
+
+![Fusion Dolby Vision et HDR10+](assets/img/Muxiveo-fr-09.png)
+
 Ce panneau prend :
 
 - **Film 1** : la vidéo cible à enrichir (`.mkv` ou `.hevc`)
@@ -420,10 +473,13 @@ Règles importantes :
 
 - Film 1 et Film 2 doivent contenir de la **vidéo HEVC**
 - Film 2 doit contenir **Dolby Vision** et/ou **HDR10+**
-- l'écart de frame count doit être **<= 4 images**
+- les métadonnées de Film 2 doivent avoir **exactement** le nombre de trames de Film 1 ; en option, un
+  surplus de 4 trames au plus est retiré **en fin de flux** (Film 2 plus long). Des métadonnées plus courtes
+  sont toujours refusées
 - le remux final conserve l'audio et les sous-titres de Film 1
 
-Le workflow UI Fusion DoVi/HDR10+ est désormais **FFmpeg-only** pour l'extraction HEVC et le remux final (plus de dépendance MKVToolNix dans ce panneau).
+FFmpeg prépare les flux (extraction HEVC en Annex B, conversions) ; l'assemblage final est écrit par le
+**muxer Matroska natif** de Muxiveo, puis relu et validé avant de remplacer la sortie.
 
 Profils Dolby Vision proposés :
 
@@ -432,16 +488,29 @@ Profils Dolby Vision proposés :
 | **Profile 8.1** | normalise l'injection en profil 8.1, recommandé pour les remux UHD |
 | **Mode 0** | conserve le profil source sans réécriture |
 
+
+Les deux sources doivent représenter le même montage, avec les mêmes images au même instant. Des nombres d’images identiques ne prouvent pas leur alignement. En injectant uniquement HDR10+, Muxiveo conserve le Dolby Vision déjà présent dans Film 1. Pour intégrer l’apport FEL dans les pixels avant un réencodage, utilisez l’extension [[Merge FEL|Plugin-Merge-FEL]].
+
 ## Paramètres
+
+![Paramètres et configuration](assets/img/Muxiveo-fr-settings.png)
 
 Le panneau **Paramètres** est un éditeur complet de `config.ini` intégré à l'interface. Il regroupe :
 
 - **Interface** : thème (`dark` / `light`), langue, nombre maximal de lignes de log, panneau affiché au démarrage
 - **Chemins** : dossier de travail, dossier de sortie, dossier app data
-- **Remux** : backend `ffmpeg` (nominal)
+- **Matroska** : choix du multiplexage Auto, Natif ou FFmpeg
 - **Outils externes** : chemins explicites pour chaque outil (`ffmpeg`, `ffprobe`, `mediainfo`, `dovi_tool`, `hdr10plus_tool`, etc.)
-- **Encodage** : profil DoVi, compat-id, buffer RAM
+- **Encodage** : buffer RAM ; les anciens réglages globaux profil DoVi/compat-id sont signalés comme inutilisés, utilisez les options de la piste vidéo
 - **Logs** : niveau de verbosite, journal fichier, rotation et capture des sorties outils dans les options
 - **Métadonnées** : auth TMDB via clé API v3 (`tmdb_api_key`) ou token Bearer v4 (`tmdb_bearer_token`), génération optionnelle de `.nfo` (`generate_nfo`)
 
 Les changements sont appliqués section par section ou en une seule fois via le bouton **Sauvegarder toute la configuration**. Un rechargement depuis `config.ini` est possible sans redémarrer l'application.
+
+## Studio d'Hybridation
+
+Le Studio d'Hybridation permet d'apparier automatiquement une source vidéo de référence avec un donneur audio ou de sous-titres, notamment pour synchroniser des saisons entières de séries ou des films multi-éditions.
+
+![Studio d'Hybridation - Matrice d'appariement par lots](assets/img/Muxiveo-fr-11.png)
+
+Retrouvez le fonctionnement complet, les outils de formes d'ondes et la calibration multi-segments dans le chapitre dédié : [[Hybridation et synchronisation|Hybridation]].

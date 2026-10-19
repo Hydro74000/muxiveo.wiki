@@ -9,9 +9,11 @@ Muxiveo s'occupe automatiquement du calage du son et des sous-titres. Voici quel
 Lorsque le son doit être synchronisé :
 - **Si le son commence trop tôt :** Muxiveo ajoute un court silence inaudible au tout début du fichier pour le caler sur l'image.
 - **Si le son commence trop tard :** Muxiveo retire l'excédent au tout début pour que les premières paroles arrivent pile au bon moment.
-- **Des transitions douces :** Un léger fondu (crossfade) est appliqué aux coupures pour éviter tout bruit sec ou claquement désagréable à l'écoute.
+- **Des transitions douces :** Selon le traitement audio retenu, un léger fondu (crossfade) peut être appliqué aux coupures pour éviter tout bruit sec ou claquement désagréable à l'écoute.
 
-Cette méthode physique garantit que votre fichier est parfaitement synchronisé sur n'importe quel téléviseur, box internet ou application de lecture (Plex, Jellyfin, Kodi, VLC...).
+Le résultat dépend de la qualité de la calibration et de la stratégie autorisée par le codec. Contrôlez plusieurs passages sur votre lecteur, au début, après les coupures et à la fin.
+
+Les pistes Atmos et DTS:X ne sont pas réencodées lorsqu’une telle opération détruirait leurs métadonnées objet : une copie par blocs ou un offset peut être conservé selon le cas. Le mode affiché par piste indique la stratégie prévue. La conversion de cadence et les raccords multi-segments peuvent demander un autre traitement ; ne supposez pas que toute synchronisation est sans recompression.
 
 ---
 

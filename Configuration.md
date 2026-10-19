@@ -4,7 +4,7 @@
 
 L'application résout ses paramètres dans cet ordre :
 
-1. `config.ini` (Linux/macOS : `~/.config/Muxiveo/config.ini` ; Windows dev : racine du projet ; Windows packagé : `%APPDATA%\Muxiveo\config.ini`)
+1. `config.ini` (Linux/macOS : `~/.config/muxiveo/config.ini` ; Windows dev : racine du projet ; Windows packagé : `%APPDATA%\muxiveo\config.ini`)
 2. les valeurs persistées par l'interface (`QSettings`)
 3. les valeurs par défaut internes
 
@@ -14,12 +14,18 @@ Sous Windows, `setup.py` et le démarrage de l'application peuvent auto-détecte
 
 | Paramètre | Défaut | Description |
 |-----------|--------|-------------|
-| `work_dir` | `/tmp/Muxiveo_work` sur Linux/macOS, `%TEMP%\Muxiveo_work` sur Windows | dossier des fichiers temporaires |
+| `work_dir` | `$XDG_CACHE_HOME/muxiveo/work` ou `~/.cache/muxiveo/work` sur Linux ; temporaire système `Muxiveo_work` ailleurs | dossier des fichiers temporaires |
 | `output_dir` | dossier Vidéos de l'OS | dossier de sortie par défaut |
 | `theme` | `dark` | thème visuel (`dark` ou `light`) |
 | `language` | auto-détecté | langue de l'interface (`fra` ou `eng`) |
-| `startup_panel` | `dashboard` | panneau ouvert au démarrage (`dashboard`, `container`, `encoding`, `dovi`, `settings`) |
-| `backend` (section `[remux]`) | `ffmpeg` | backend de remux (`ffmpeg`) |
+| `startup_panel` | `dashboard` | panneau ouvert au démarrage (`dashboard`, `container`, `encoding`, `hybrid`, `hdr`, `dovi`, `extensions`, `settings`) |
+| `mux_backend` (section `[matroska]`) | `ffmpeg` | assembleur final : `ffmpeg`, `auto` ou `native` |
+| `update_channel` (section `[ui]`) | `stable`, ou `unstable` pour un build de préversion | canal de mise à jour : `stable` ou `unstable` |
+| `auto_update` (section `[plugins]`) | `true` | mises à jour automatiques des extensions |
+| `tensorrt_enabled` (section `[plugins]`) | `true` | autorise l’accélération TensorRT lorsqu’elle est installée et compatible |
+| `release_group_tag_enabled` (section `[paths]`) | `false` | ajoute le suffixe de groupe au nom de sortie |
+| `release_group_tag` (section `[paths]`) | vide | nom du groupe, utilisé lorsque le suffixe est activé ; vide = `NoGroup` |
+| `display_peak_nits` (section `[hdr]`) | `1000` | pic de l’écran pour la simulation de tone mapping dans [HDR Studio](HDR-Studio), de 100 à 10 000 nits |
 | `tmdb_api_key` | vide | clé API TMDB v3 utilisée par la recherche IMDb/TMDB |
 | `tmdb_bearer_token` | vide | token Bearer TMDB v4 (utilisé si `tmdb_api_key` est vide, ou via `MUXIVEO_TMDB_BEARER_TOKEN`) |
 | `generate_nfo` | `true` | génère un fichier `.nfo` MediaInfo à côté du MKV final après workflow réussi |
@@ -27,6 +33,14 @@ Sous Windows, `setup.py` et le démarrage de l'application peuvent auto-détecte
 | `ram_buffer_threshold_pct` | `15` | pourcentage minimal de RAM libre à conserver pour activer ce buffer |
 | `rewrite_enabled` (section `[sync]`) | `false` | autorise la réécriture physique expérimentale des offsets sous-titres/audio |
 | `advanced_audio_rewrite_enabled` (section `[sync]`) | `false` | autorise les stratégies audio avancées pour TrueHD/MLP, DTS/DTS-HD/DTS:X, EAC3+JOC/Atmos, PCM/LPCM, lossless et lossy |
+
+## Choisir le multiplexage et les mises à jour
+
+Le réglage global `[matroska] mux_backend` vaut **FFmpeg** par défaut. **Auto** utilise le muxer natif lorsque le plan est compatible et explique les replis dans le journal. **Natif** refuse une opération non prise en charge au lieu de basculer. Un choix explicite dans un job CLI ou `--mux-backend` prend le dessus. Voir [[Workflows]].
+
+Les canaux de l’application sont décrits dans [[Mises à jour|Mises-a-jour]] ; la gestion des extensions dans [[Plugins]]. `MUXIVEO_CONFIG_HOME` permet de choisir un autre dossier de configuration. Sous Windows, les préférences de l’interface sont dans `muxiveo.conf`, distinct de `config.ini`.
+
+Le suffixe de groupe se règle dans **Chemins**. Il s’ajoute au nom de sortie lorsque l’option est activée ; vérifiez le nom proposé avant le lancement, notamment en batch.
 
 ## Buffer RAM
 
@@ -68,8 +82,8 @@ output_dir = /mnt/nas/videos
 ffmpeg = /opt/ffmpeg/bin/ffmpeg
 dovi_tool = /usr/local/bin/dovi_tool
 
-[remux]
-backend = ffmpeg
+[matroska]
+mux_backend = auto
 
 [ui]
 theme = light

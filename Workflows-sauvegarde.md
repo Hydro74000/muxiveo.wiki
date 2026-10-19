@@ -1,6 +1,11 @@
 # Sauvegarde et reprise de workflow
 
 Dans le panneau Conteneur, le bouton **Workflow** vous permet de sauvegarder, charger et reprendre votre travail à tout moment.
+
+![Conteneur : pistes, destination et menu Workflow](assets/img/Muxiveo-fr-workflow-menu.png)
+
+_Le bouton Workflow se trouve avec les commandes du projet, au-dessus du tableau des pistes._
+
 Les actions Sauvegarder et Charger utilisent les raccourcis standards de votre système
 (Ctrl+S/Ctrl+O sur Windows/Linux ou Cmd+S/Cmd+O sur macOS). Le format de projet est un fichier JSON réutilisable :
 

@@ -56,7 +56,7 @@ Exemples :
 
 Si une valeur manque, Muxiveo l'omet et nettoie les espaces ou séparateurs inutiles.
 
-Keywords disponibles au premier lot :
+Keywords disponibles :
 
 ```text
 {type} {source_index} {track_index}
