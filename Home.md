@@ -57,3 +57,5 @@ _HDR Studio affiche les courbes et les contrôles HDR. Exemple avec données de 
 - [[Dépannage Windows|Troubleshooting-windows]]
 
 Pour échanger avec la communauté, rejoignez le [Discord Muxiveo](https://discord.gg/YGAjNjZHQC).
+
+Pour soutenir le développement du projet, vous pouvez [faire un don à Muxiveo via PayPal](https://paypal.me/muxiveo).

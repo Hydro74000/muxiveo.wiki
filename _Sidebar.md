@@ -78,3 +78,4 @@
   - [[Qualité et dépannage audio|Synchronisation-qualite]]
 
 - [Discord Muxiveo](https://discord.gg/YGAjNjZHQC)
+- [Soutenir Muxiveo via PayPal](https://paypal.me/muxiveo)
