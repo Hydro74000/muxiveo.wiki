@@ -1,6 +1,6 @@
 # Muxiveo
 
-Muxiveo permet de préparer des fichiers vidéo, de remuxer sans recomprimer l’image, de réencoder, de synchroniser des pistes provenant de plusieurs éditions et de travailler les métadonnées HDR. Les traitements se déroulent sur votre machine, dans l’interface graphique ou en ligne de commande.
+Muxiveo est un logiciel libre et open source (licence GNU GPLv3) permettant de préparer des fichiers vidéo, de remuxer sans recomprimer l’image, de réencoder, de synchroniser des pistes provenant de plusieurs éditions et de travailler les métadonnées HDR. Les traitements se déroulent sur votre machine, dans l’interface graphique ou en ligne de commande.
 
 > ♡ **[Soutenir le développement de Muxiveo via PayPal](https://paypal.me/muxiveo)**
 
@@ -56,6 +56,7 @@ _HDR Studio affiche les courbes et les contrôles HDR. Exemple avec données de 
 - [[CLI headless|CLI-headless]]
 - [[Mises à jour|Mises-a-jour]]
 - [[Outils externes|Outils-externes]]
+- [[Licence et conformité|Licence]]
 - [[Dépannage Windows|Troubleshooting-windows]]
 
 Pour échanger avec la communauté, rejoignez le [Discord Muxiveo](https://discord.gg/YGAjNjZHQC).

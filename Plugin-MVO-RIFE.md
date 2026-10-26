@@ -32,8 +32,8 @@ _Ligne Interpolation du panneau Géométrie / Filtres. Le facteur ×2,5 conserve
 | Préréglage | Usage conseillé | Traitement |
 |---|---|---|
 | **Rapide** | Premier essai ou priorité au temps de calcul | RIFE v4.6 ; les motifs répétitifs peuvent onduler |
-| **Équilibré** (défaut) | Usage courant | RIFE v4.6 et compensation de mouvement, sélectionnés par zone |
-| **Qualité** | Mouvements complexes, occultations et détails fins | Moteur hybride et modèle v4.15 affiné par Muxiveo |
+| **Équilibré** | Usage courant, calcul plus rapide | RIFE v4.6 et compensation de mouvement, sélectionnés par zone |
+| **Qualité** (défaut) | Usage courant ; mouvements complexes, occultations et détails fins | Moteur hybride et modèle v4.15 affiné par Muxiveo |
 | **Ultra** | Scènes difficiles, lorsque le temps de calcul est secondaire | Qualité avec une passe inversée supplémentaire ; mode Normal, sans TTA |
 | **Light** | Carte graphique limitée en mémoire | RIFE v4.15 lite avec mode Fast imposé |
 
@@ -47,11 +47,11 @@ Le **TTA ×2/×4/×8** calcule plusieurs variantes d’une image intermédiaire 
 
 ## Cache des caractéristiques et mémoire GPU
 
-L’option **Cache des caractéristiques**, désactivée par défaut, accélère les sorties successives sur Vulkan avec **Qualité, Ultra et Light**, y compris avec TTA. Elle est particulièrement utile pour 23,976 → 59,94 et 24 → 60, qui produisent plusieurs images entre deux sources.
+Muxiveo active toujours le **cache des caractéristiques** lorsque MVO-RIFE le prend en charge. Il accélère les sorties successives sur Vulkan avec **Qualité, Ultra et Light**, y compris avec TTA, en particulier pour 23,976 → 59,94 et 24 → 60, qui produisent plusieurs images entre deux sources.
 
-Elle conserve les calculs déjà effectués sans changer le modèle. Le cache se désactive si le budget mémoire ne permet pas de garder au moins **1 Gio et 20 % du budget** en réserve. Il n’a pas d’effet avec TensorRT ni avec RIFE v4.6.
+Les images produites restent identiques : seuls des calculs déjà faits sont réutilisés. Le moteur vérifie la mémoire GPU à chaque image et recalcule normalement s’il ne peut pas garder au moins **1 Gio et 20 % du budget** en réserve. Le cache n’a pas d’effet avec TensorRT ni avec RIFE v4.6.
 
-En cas de mémoire insuffisante, désactivez ce cache, passez à Light ou Fast, puis réessayez sur un extrait. Réduire le TTA réduit surtout le temps de calcul.
+En cas de mémoire insuffisante, passez à Light ou Fast, puis réessayez sur un extrait. Réduire le TTA réduit surtout le temps de calcul.
 
 ## Accélération NVIDIA
 

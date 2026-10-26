@@ -71,6 +71,7 @@
   - [Codes retour](CLI-headless#codes-retour)
   - [Batch JSON Lines](CLI-headless#batch-json-lines)
 - [[Outils externes|Outils-externes]]
+- [[Licence et conformité|Licence]]
 - [[Troubleshooting windows|Troubleshooting-windows]]
   - [Windows Security / Controlled Folder Access](Troubleshooting-windows#windows-security--controlled-folder-access)
 
