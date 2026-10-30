@@ -19,7 +19,7 @@ Consultez la version installée et les mises à jour compatibles dans **Extensio
 2. Dans **Encodage**, sélectionnez la piste vidéo et un codec de réencodage.
 3. Activez **Interpolation** sur la ligne MVO-RIFE.
 4. Choisissez un multiplicateur ×2, ×2,5, ×3 ou ×4. Vérifiez la cadence source → sortie affichée.
-5. Commencez avec **Équilibré**, puis ajustez selon le résultat et le temps de calcul.
+5. Commencez avec **Qualité**, puis ajustez selon le résultat et le temps de calcul.
 6. Consultez l’aperçu et lancez le traitement. L’interpolation dispose de son suivi de progression.
 
 

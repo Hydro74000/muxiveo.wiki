@@ -3,6 +3,7 @@
 - [[Accueil|Home]]
   - [Vue rapide](Home#vue-rapide)
   - [Fonctionnalités documentées](Home#fonctionnalités-documentées)
+- [[Nouveautés 5.1|Nouveautes-5.1]]
 - [♡ Soutenir Muxiveo via PayPal](https://paypal.me/muxiveo)
 - [[Choisir son workflow|Choisir-son-workflow]]
 - [[Encodage vidéo et HDR|Encodage-video-et-HDR]]

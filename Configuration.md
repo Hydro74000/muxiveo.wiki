@@ -21,6 +21,8 @@ Sous Windows, `setup.py` et le démarrage de l'application peuvent auto-détecte
 | `startup_panel` | `dashboard` | panneau ouvert au démarrage (`dashboard`, `container`, `encoding`, `hybrid`, `hdr`, `dovi`, `extensions`, `settings`) |
 | `mux_backend` (section `[matroska]`) | `ffmpeg` | assembleur final : `ffmpeg`, `auto` ou `native` |
 | `update_channel` (section `[ui]`) | `stable`, ou `unstable` pour un build de préversion | canal de mise à jour : `stable` ou `unstable` |
+| `check_updates` (section `[ui]`) | `true` | vérifie les mises à jour au démarrage (au plus une fois par 24 h) |
+| `update_popup` (section `[ui]`) | `true` | affiche une fenêtre popup de notification de mise à jour au démarrage |
 | `auto_update` (section `[plugins]`) | `true` | mises à jour automatiques des extensions |
 | `tensorrt_enabled` (section `[plugins]`) | `true` | autorise l’accélération TensorRT lorsqu’elle est installée et compatible |
 | `release_group_tag_enabled` (section `[paths]`) | `false` | ajoute le suffixe de groupe au nom de sortie |
@@ -33,6 +35,9 @@ Sous Windows, `setup.py` et le démarrage de l'application peuvent auto-détecte
 | `ram_buffer_threshold_pct` | `15` | pourcentage minimal de RAM libre à conserver pour activer ce buffer |
 | `rewrite_enabled` (section `[sync]`) | `false` | autorise la réécriture physique expérimentale des offsets sous-titres/audio |
 | `advanced_audio_rewrite_enabled` (section `[sync]`) | `false` | autorise les stratégies audio avancées pour TrueHD/MLP, DTS/DTS-HD/DTS:X, EAC3+JOC/Atmos, PCM/LPCM, lossless et lossy |
+| `quick_audio_check` (section `[sync]`) | `true` | vérification rapide de synchronisation audio avant de basculer sur l'analyse continue |
+| `cadence_auto_apply` (section `[sync]`) | `true` | applique automatiquement la conversion PAL ↔ Cinéma détectée |
+| `cadence_audio_method` (section `[sync]`) | `auto` | méthode de conversion audio : `auto` (analyse de hauteur/pitch), `atempo` ou `asetrate` |
 
 ## Choisir le multiplexage et les mises à jour
 
@@ -89,6 +94,8 @@ mux_backend = auto
 theme = light
 language = eng
 startup_panel = container
+check_updates = true
+update_popup = true
 
 [metadata]
 tmdb_api_key = <VOTRE_CLE_API_TMDB_V3>
@@ -98,4 +105,7 @@ generate_nfo = true
 [sync]
 rewrite_enabled = false
 advanced_audio_rewrite_enabled = false
+quick_audio_check = true
+cadence_auto_apply = true
+cadence_audio_method = auto
 ```

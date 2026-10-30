@@ -26,7 +26,9 @@ Les paquets tout inclus embarquent MVO-RIFE. Une version installée dans votre d
 
 ## Mettre à jour ou supprimer
 
-La page **Extensions** permet de voir la version, d’installer les mises à jour et de supprimer une extension. Les mises à jour automatiques des extensions peuvent être désactivées. Elles sont distinctes du canal Stable/Unstable de l’application.
+La page **Extensions** permet de voir la version, d’installer les mises à jour et de supprimer une extension. Un **point vert** sur l’entrée « Extensions » du menu latéral (ou une pastille sur l’icône en mode menu compact) signale qu’une mise à jour d’extension est disponible.
+
+Les mises à jour automatiques des extensions peuvent être désactivées dans la configuration. Elles sont distinctes du canal Stable/Unstable de l’application.
 
 Muxiveo choisit la version la plus récente compatible avec l’application et votre plateforme. Si le catalogue est injoignable, il utilise sa version de repli connue. Le téléchargement et les fichiers sont vérifiés par empreinte SHA-256 avant activation ; l’ancienne extension reste utilisée jusqu’à la bascule.
 

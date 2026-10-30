@@ -31,15 +31,14 @@ Idéal pour traiter une saison complète sans effort :
 1. Cliquez sur **Hybridation** dans la barre latérale de gauche.
 2. Indiquez ou glissez-déposez vos deux dossiers :
    - **Référence :** dossier contenant vos épisodes vidéo de référence.
-   - **Donneur :** dossier contenant vos épisodes donneurs (audio FR, sous-titres).
+   - **Donneur :** dossier contenant vos épisodes donneurs (audio FR, sous-titres). Il est possible d'associer **plusieurs donneurs** par épisode (par exemple un donneur pour l'audio et un autre pour des sous-titres additionnels).
    - **Sortie :** dossier où enregistrer les épisodes finaux.
 3. Cliquez sur **Analyser la saison** :
    - Muxiveo apparie chaque épisode automatiquement (`S01E01` avec `S01E01`, etc.).
+   - La préparation s'exécute en parallèle (quatre épisodes en même temps pour l'inspection et les sous-titres, deux pour la synchro audio), avec mise en cache des métadonnées et extraction groupée des sous-titres.
+   - « Vérifier la synchronisation » demande confirmation avant de remplacer une stratégie manuelle.
    - Le système analyse les décalages audio et les affiche dans le tableau.
-4. *(Optionnel)* Cliquez sur un épisode pour visualiser les courbes sonores et écouter le résultat grâce au bouton **Pré-écoute**.
-
-![Visualiseur de formes d'ondes acoustiques FFT](assets/img/Muxiveo-fr-12.png)
-
+4. *(Optionnel)* Cliquez sur un épisode pour visualiser les courbes sonores et écouter le résultat grâce au bouton **Pré-écoute**. La carte « Recalage et pré-écoute » est repliée par défaut pour garder la vue dégagée.
 5. Utilisez **Lancer l’hybridation** dans la barre d’exécution commune pour démarrer la création de vos épisodes hybrides.
 
 ### B. Le panneau Conteneur (pour un film individuel)
@@ -48,7 +47,10 @@ Pour assembler un film :
 1. Rendez-vous dans le panneau **Conteneur**.
 2. Glissez votre fichier vidéo principal et votre fichier audio/sous-titres additionnel.
 3. Sélectionnez les pistes à conserver. Utilisez la synchronisation audio depuis la ligne de la piste pour calculer un décalage, ou saisissez une valeur connue : cocher **Synchronisation physique (Zero Delay)** ne recherche pas le décalage à lui seul.
-4. Contrôlez le calage, puis lancez le remuxage ou sauvegardez votre travail.
+4. **Synchro à valider & paliers imperceptibles** : si l'analyse continue rencontre des passages dissemblables (scènes coupées ou doublées différemment, silences d'introduction) avec un décalage cohérent de part et d'autre, une fenêtre « Synchro à valider » vous propose de l'appliquer, de l'annuler ou de la relire dans le Synchro Studio avec un bouton par zone. Si une jonction ne peut pas être formellement vérifiée, un décalage constant est appliqué s'il reste sous les seuils de perception humaine (avance ≤ 45 ms, retard ≤ 125 ms).
+5. **Références en chaîne** : si vous synchronisez une source C sur une référence B qui est elle-même calée sur A, C suit automatiquement B dans la sortie finale (décalage, coupures, cadence et hauteur comprises). Modifier B recalcule automatiquement C.
+6. **Introduction propre à chaque piste** : la présence de logos de distributeurs différents au début d'un film ne bloque plus l'analyse dès lors qu'un silence d'au moins 0,5 s sépare le logo du métrage.
+7. Contrôlez le calage, puis lancez le remuxage ou sauvegardez votre travail.
 
 ![Panneau Conteneur et alignement physique Zero Delay](assets/img/Muxiveo-fr-03.png)
 
@@ -60,7 +62,9 @@ Lorsqu'un flux donneur audio provient d'une diffusion télévisée ayant fait l'
 
 1. Cliquez sur **Détecter coupures** ou laissez l'analyse automatique identifier les segments.
 2. Muxiveo découpe la timeline en plusieurs blocs cohérents et calcule le décalage propre à chacun.
-3. Vous pouvez ajuster chaque point de coupe ou exporter la calibration au format JSON pour la réutiliser en CLI (`--calibration`).
+3. Dans le Synchro Studio, les boutons **Synchro rapide** (fenêtres temporelles clés) et **Synchro approfondie** (analyse intégrale) permettent d'ajuster le niveau d'inspection.
+4. **Conversion de cadence dans le Synchro Studio** : la case « Conversion Cadence » propose la conversion (ex: PAL 25 ↔ 23,976) et retient tout refus pour la source. Le mode « auto » analyse la hauteur tonale (pitch F0) pour trancher entre `asetrate` (vitesse naturelle) et `atempo` (timbre préservé). Un avertissement apparaît si un décalage simple est appliqué alors que les cadences diffèrent.
+5. Vous pouvez ajuster chaque point de coupe ou exporter la calibration au format JSON pour la réutiliser en CLI (`--calibration`).
 
 ### D. Sauvegarder et reprendre : le bouton Workflow
 
@@ -81,11 +85,11 @@ La conversion de cadence PAL/Cinéma change la vitesse audio et les temps des so
 
 ## Pistes, métadonnées et nom de sortie
 
-Inspectez l’**épisode témoin** pour choisir les pistes de référence et des donneurs, puis appliquez ce modèle à la saison. Vérifiez les exceptions dans le plan d’appariement. Le **Profil décisionnel** permet de réutiliser vos règles de pistes.
+Inspectez l’**épisode témoin** pour choisir les pistes de référence et des donneurs, puis appliquez ce modèle à la saison. Le tableau reprend les colonnes détaillées du panneau Conteneur (codec, langue, titre, définition, HDR / Dolby Vision, cadence, canaux, débit, Atmos / DTS:X, flags forcé/malentendant…). Vous pouvez modifier la langue et le titre par double-clic (appliqués à toute la saison avant le profil) et filtrer avec **« Afficher uniquement les sélectionnées »**. Le **Profil décisionnel** permet de réutiliser automatiquement vos règles de sélection et de nommage.
 
 Dans **Options d’hybridation**, vous pouvez activer la détection des sous-titres forcés et SDH, rechercher une fiche avec **ID TMDB → Rechercher…**, puis régler le **Template de sortie**. Le clic droit dans ce champ propose les variables disponibles ; l’aperçu montre le nom obtenu. Utilisez des champs qui distinguent les épisodes pour éviter les collisions de noms.
 
-Dans **Recalage et pré-écoute**, choisissez l’élément, la piste donneuse et la référence audio à contrôler. Vous pouvez ainsi revoir un épisode déjà analysé sans perdre le contexte de la saison.
+Dans **Recalage et pré-écoute**, choisissez l’élément, la piste donneuse et la référence audio à contrôler. Vous pouvez ainsi revoir un épisode déjà analysé sans perdre le contexte de la saison. De plus, un sous-titre réglé « sans recalage miroir » (`--sync-subtitles none`) peut recevoir sa propre calibration indépendamment de l'audio.
 
 Les options avancées regroupent notamment le fichier de calibration, les seuils de coupure et de fondu, le groupe de release, la jaquette et le nettoyage des chemins du NFO. La suppression des **sous-titres embarqués EIA-608/708** s’active après détection sur une vidéo retenue ; décochez-la pour les garder. Elle ne supprime pas les autres pistes de sous-titres.
 
@@ -125,8 +129,13 @@ Muxiveo-cli hybrid \
 ### Options utiles
 - `--auto-sync` : Déclenche l'analyse acoustique FFT ou par sous-titres à la volée.
 - `--detect-cuts` : Détecte les variations de montage et les coupures publicitaires intermédiaires pour aligner chaque segment indépendamment.
+- `--reject-coherent-sync` : Rétablit le refus strict si des zones sans correspondance acoustique subsistent lors de `--detect-cuts` (par défaut, une synchro cohérente est proposée avec avertissement).
+- `--quick-sync-check` : Analyse audio rapide sur fenêtres représentatives pour accélérer la détection.
 - `--cadence-auto` : Détecte et adapte automatiquement les écarts de cadence (ex: PAL 25 FPS ↔ 23.976/24 FPS).
 - `--cadence-method {auto,atempo,asetrate}` : Analyse le pitch audio (F0) pour choisir entre `atempo` (timbre préservé) et `asetrate` (vitesse naturelle).
+- `--auto-forced-subs` : Détecte et active automatiquement les sous-titres forcés selon la langue de référence.
+- `--auto-sdh` : Détecte et marque automatiquement les sous-titres pour sourds et malentendants (SDH).
+- `--sync-subtitles {mirror,none}` : Choisit si les sous-titres héritent du décalage et des coupures de l'audio (`mirror`, défaut) ou conservent leur calage autonome (`none`).
 - `--sync-mode physical` : Synchronisation physique *Zero Delay* (trim ou injection de silence propre).
 - `--dry-run` : Simule l'analyse et calcule les décalages sans créer de fichier final.
 - `--export-workflow dossier/` : Enregistre les workflows JSON par épisode sans produire les vidéos.

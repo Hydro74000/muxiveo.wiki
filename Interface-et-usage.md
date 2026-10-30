@@ -70,11 +70,11 @@ Synchronisation audio automatisée en multi-source :
 
 - disponible lorsqu'un projet contient des pistes audio issues d'au moins deux sources différentes
 - pensée pour aligner une piste audio cible sur une source de référence, par exemple VF/VO provenant d'un autre fichier, autre édition, autre plateforme ou autre remux
-- accessible depuis le bouton de synchronisation dans la ligne d'une piste audio ; Muxiveo propose alors les pistes 5.1/7.1 compatibles des autres sources comme références
-- analyse le contenu réel avec `ffmpeg` / `ffprobe`, extrait une signature depuis les canaux surround/LFE, détecte les moments clés communs entre la piste cible et les pistes de la source de référence, puis applique automatiquement l'offset signé en millisecondes
+- accessible depuis le bouton de synchronisation dans la ligne d'une piste audio ; Muxiveo prend en charge toutes les dispositions audio (stéréo ↔ multicanal) et sélectionne automatiquement la piste donneuse de même langue comme référence
+- analyse le contenu réel avec `ffmpeg` / `ffprobe`, extrait une signature acoustique, détecte les moments clés communs entre la piste cible et les pistes de la source de référence, puis applique automatiquement l'offset signé en millisecondes
 - affiche l'offset dans la colonne Info (`Δt +125 ms`, `Δt -320 ms`, etc.) et conserve cette valeur dans la configuration de remux
 - remet la piste de référence à `0 ms` quand un offset est appliqué à la cible, afin de garder une seule piste déplacée et une timeline plus lisible
-- échoue volontairement si la piste est trop courte, si la corrélation est trop faible, ou si les canaux disponibles ne permettent pas une analyse fiable
+- si la disposition audio n'est pas reconnue ou si les canaux sont atypiques, un repli automatique sur le mixage mono est opéré et la proposition reste soumise à validation de l'utilisateur ; échoue volontairement si la piste est trop courte ou si aucune corrélation n'est trouvée
 
 Cette synchronisation audio est un outil utilisateur pour **calculer le bon décalage entre sources**. Elle complète la synchronisation timeline interne du backend `ffmpeg`, qui intervient plus tard pendant l'exécution pour sécuriser le muxage multi-source et les offsets déjà définis.
 

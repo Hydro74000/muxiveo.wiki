@@ -92,11 +92,16 @@ Muxiveo-cli inspect edition-a.mkv edition-b.mkv --hdr dynamic --hdr-compare --hd
 | `--hdr-report FICHIER` | Rapport HTML avec `.html`/`.htm`, JSON sinon ; une source ou deux avec `--hdr-compare` |
 | `--hdr-compare` | Compare exactement deux sources, A puis B, sans les modifier |
 | `--hdr-offset N` | Décalage de B en images pour la comparaison ; automatique si omis |
+| `--hdr-fast` | Avec `--hdr measure` : mesure accélérée sur images clés (mvo-fel ≥ 0.5.0) |
+| `--hdr-fel` | FEL Analyzer : apport réel de la couche FEL d'une source Dolby Vision profil 7 (mvo-fel ≥ 0.4.0) |
+| `--hdr-fel-interval SEC` | Avec `--hdr-fel` : fréquence d'échantillonnage en secondes (défaut : 30 ; 60 rapide, 10 fin) |
+| `--hdr-fel-survival ENC:KBPS` | Avec `--hdr-fel` : test de survie à l'encodage (ex. `libx265:35000`) |
+| `--hdr-fel-min NIVEAU` | Avec `--hdr-fel` : renvoie **3** si le verdict est inférieur au niveau (`moderate`, `useful`) |
 | `--hdr-no-cache` | Force la relecture des métadonnées et la nouvelle mesure demandées |
 | `--hdr-fail-on warn` | Renvoie **3** dès qu’un contrôle atteint avertissement ou erreur |
 | `--hdr-fail-on error` | Renvoie **3** uniquement pour une erreur de contrôle ou d’analyse |
 
-Les données mises en cache peuvent enrichir un rapport même au niveau `static`. Les niveaux indiquent le travail demandé, pas une suppression des résultats déjà connus. La mesure porte sur la couche de base ; l’analyse FEL et son test de survie se pilotent dans l’interface. La commande d’inspection n’écrit pas de vidéo corrigée.
+Les données mises en cache peuvent enrichir un rapport même au niveau `static`. Les niveaux indiquent le travail demandé, pas une suppression des résultats déjà connus. La commande d’inspection n’écrit pas de vidéo corrigée.
 
 ## Sous-titres embarqués EIA-608/708
 
@@ -338,11 +343,17 @@ Les edits explicites modifient une piste ciblée par index ou par sélecteur :
       "language": "fr-FR",
       "title": "French EAC3 5.1 Atmos",
       "flags": {"default": true},
-      "time_shift_ms": 0
+      "time_shift_ms": 0,
+      "sync_calibration": {
+        "segments": [{"source_time_ms": 0, "shift_ms": -120}]
+      }
     }
   ]
 }
 ```
+
+- `sync_calibration` (objet facultatif) : définit une synchronisation propre à la piste, prioritaire sur celle de sa source. Le panneau Conteneur l'écrit notamment pour un sous-titre synchronisé de façon autonome avec `sync_subtitles: "none"` (coupures ou cadence) : le sous-titre est réécrit selon cette calibration, tandis que l'audio de sa source reste calé selon la sienne.
+- `position_order: "source"` : lorsqu'un sélecteur de piste utilise un critère de position (`"position": N`), la valeur `"position_order": "source"` garantit que l'indice correspond au rang d'origine de la piste dans sa source (parmi les pistes de même type), sans être perturbé par les réordonnancements ou les variantes audio synthétiques créées en cours de route.
 
 ### `track_order`
 

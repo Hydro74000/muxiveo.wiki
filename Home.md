@@ -30,10 +30,11 @@ Déposez vos médias sur la fenêtre ou ouvrez-les avec le menu système **Ouvri
 
 - **Pistes et conteneur** : langues, titres, drapeaux, chapitres, tags, jaquettes et pièces jointes ; assemblage Matroska natif ou FFmpeg selon le réglage.
 - **Encodage vidéo et audio** : qualité, débit ou taille cible ; codecs logiciels et matériels selon la machine, variantes audio et filtres.
-- **Hybridation** : appariement d’épisodes, analyse acoustique, conversion de cadence PAL/Cinéma, calibration des coupures et contrôle par formes d’onde et pré-écoute.
+- **Hybridation** : appariement d’épisodes, gestion de donneurs multiples, analyse acoustique, conversion de cadence PAL/Cinéma, références en chaîne, calibration des coupures et contrôle par formes d’onde et pré-écoute.
 - **HDR** : conservation ou transformation, inspection et comparaison, luminance, correction sans réencodage et analyse de l’apport FEL.
 - **Plugins** : interpolation MVO-RIFE, accélération NVIDIA TensorRT et reconstruction Merge FEL, installables depuis Extensions.
-- **Profils et automatisation** : règles réutilisables de sélection des pistes, jobs JSON et traitements par lots.
+- **Profils et automatisation** : règles réutilisables de sélection des pistes, gabarit de nom de sortie, jobs JSON et traitements par lots.
+- **Mises à jour intégrées** : notification automatique des nouvelles versions au démarrage, installation en un clic avec essai préalable et restauration sécurisée en cas d'échec.
 
 ![HDR Studio : courbes de luminance et simulation du téléviseur](assets/img/Muxiveo-fr-hdr-luminance.png)
 

@@ -13,11 +13,20 @@ Dans le panneau Remux, **Éditer profil** ouvre une fenêtre dédiée :
 - panneau gauche : groupes et règles ;
 - panneau central : critères, actions, priorité, mode d'écriture, tags, patterns ;
 - panneau droit : preview piste par piste.
+- champ **Nom de sortie** (`output_template`) : définit un modèle dynamique de nom de fichier (ex: `{title} ({year}) [{resolution} {hdr_format}]`) avec aperçu immédiat rendu sur la source chargée.
 - bouton **Insérer keyword** : menu par catégories pour remplir le champ actif sans afficher toute la liste en permanence.
 - clic droit dans un champ compatible : entrée **Insérer keyword** avec les mêmes catégories.
 - les keywords apparaissent comme des badges lorsque le champ n'est pas en cours d'édition.
 - les critères peuvent être obligatoires ou préférés : un préféré donne un bonus de priorité sans bloquer le fallback.
 - un sélecteur permet de charger un profil existant pour l'éditer, ou de le supprimer après confirmation.
+
+### Modèle de nom de sortie dans l'application
+
+Lorsqu'un profil contenant un `output_template` est appliqué dans le panneau **Conteneur** ou **Hybrid Studio** :
+- Le nom calculé remplace automatiquement le nom de sortie dans l'aperçu de confirmation, tout en préservant le dossier de destination sélectionné.
+- Le nom s'adapte dynamiquement lorsque vous cochez/décochez des pistes ou lorsque vous associez une fiche TMDB.
+- Réappliquer le profil conserve le dossier de destination sans imbriquer de sous-dossiers.
+- **Ordre de priorité** : `-o fichier` > `--output-template` > `output_template` du profil. En CLI, `-o dossier/` spécifie le répertoire recevant le nom calculé, et `batch --profile` place les sorties dans `--output-dir`.
 
 Deux départs sont possibles :
 

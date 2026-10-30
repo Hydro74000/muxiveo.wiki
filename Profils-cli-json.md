@@ -57,6 +57,7 @@ L'extension `.json` est optionnelle.
   "version": 1,
   "kind": "decision-profile",
   "name": "VF + VO",
+  "output_template": "{title:release}.{season_episode}.{year}.{video-resolution:first}.{audio-multi}.{audio-codec-release:best}-{group}",
   "variables": {
     "aliases": {
       "*": {
@@ -173,6 +174,13 @@ tokens TMDB comme `{title}`, `{year}`, `{season}`, `{episode}` et
 `{episode_title}` peuvent être mélangés avec les tokens de pistes. Les segments
 vides sont compactés et `.mkv` est ajouté si le template ne fournit pas
 d'extension vidéo connue.
+
+### Ordre de priorité des noms de sortie en CLI
+
+1. **Option explicite de fichier** : `-o chemin/nom_voulu.mkv` (priorité absolue).
+2. **Option de gabarit en ligne de commande** : `--output-template "{title}..."`.
+3. **Modèle du profil décisionnel** : champ `output_template` du profil utilisé.
+4. **Dossier de destination** : `-o chemin/dossier/` sert de dossier parent recevant le nom calculé par le template ; `batch --profile` place les résultats dans `--output-dir`.
 
 ## Exact jobs
 

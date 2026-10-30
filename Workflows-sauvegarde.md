@@ -10,14 +10,18 @@ Les actions Sauvegarder et Charger utilisent les raccourcis standards de votre s
 (Ctrl+S/Ctrl+O sur Windows/Linux ou Cmd+S/Cmd+O sur macOS). Le format de projet est un fichier JSON réutilisable :
 
 ```sh
-python main.py --cli remux -i source.mkv -o sortie.mkv --export-workflow projet.json
-python main.py --cli run --config projet.json
+Muxiveo-cli remux -i source.mkv -o sortie.mkv --export-workflow projet.json
+Muxiveo-cli run --config projet.json
 ```
 
-Le chargement inspecte les sources avant de remplacer l’état courant. Une source
-manquante peut être retrouvée à côté du JSON ou relocalisée manuellement.
-La session prête est sauvegardée toutes les 30 secondes dans le dossier de
-configuration de l’application. **Reprendre la dernière session** recharge cet
-instantané ; les modifications postérieures au dernier instantané ne sont pas garanties.
+### Contenu sauvegardé et restauration fidèle
+
+Le document de workflow JSON conserve l'intégralité de l'agencement :
+- **Identité et ordre des pistes :** les pistes sont repérées par leur identité dans la source, préservant la désignation exacte même après réordonnancement ou ajout de variantes audio.
+- **Synchronisation et chaînage :** les décalages individuels, les calibrations multi-segments, le mode de synchronisation (physique ou conteneur) et les liens de synchronisation en chaîne sont sauvegardés.
+- **Réanalyse automatique au chargement :** lors de l'ouverture du workflow, les sources sont réinspectées et l'ordre restauré. Si des conversions de cadence étaient restées en méthode « auto » non tranchée (par exemple si le studio avait été fermé avant l'analyse acoustique), une réanalyse de la hauteur audio est automatiquement exécutée en arrière-plan pour finaliser le choix (`asetrate` ou `atempo`).
+
+Une source manquante peut être retrouvée à côté du JSON ou relocalisée manuellement.
+La session prête est sauvegardée automatiquement dans le dossier de configuration de l’application. **Reprendre la dernière session** recharge cet instantané à tout moment.
 
 Voir [[Hybridation]] pour les calibrations, le studio et les limites des codecs.

@@ -17,6 +17,16 @@ Les pistes Atmos et DTS:X ne sont pas réencodées lorsqu’une telle opération
 
 ---
 
+## Précision et seuils de perception humaine
+
+L'alignement temporel des dialogues repose sur les seuils psycho-acoustiques de perception humaine :
+- **Avance audio tolérée :** un son arrivant jusqu'à **45 ms en avance** par rapport au mouvement des lèvres reste imperceptible.
+- **Retard audio toléré :** un son arrivant jusqu'à **125 ms en retard** reste naturel pour l'oreille humaine.
+
+Lorsque l'analyse continue détecte une jonction ou un raccord qui ne peut pas être mesuré formellement (silence ou musique sans équivalent), Muxiveo applique un décalage continu sans refuser la synchronisation dès lors que tous les écarts résiduels mesurés restent à l'intérieur de ces seuils de perception (*paliers imperceptibles*).
+
+---
+
 ## Conseils pratiques
 
 ### Que faire si deux sources sont très différentes ?
@@ -26,9 +36,11 @@ La plupart du temps, l'analyse automatique trouve le décalage instantanément. 
 3. Utilisez le bouton **Pré-écoute** pour vérifier à l'oreille.
 4. Ajustez manuellement la valeur en millisecondes si besoin (ex: `+150 ms` ou `-200 ms`) jusqu'à ce que les dialogues soient parfaitement calés.
 
-### Les sous-titres
-- Les sous-titres textes standards (SRT, ASS, VTT) sont automatiquement déplacés de la même durée que l'audio pour rester parfaitement synchronisés avec les voix.
-- Pour les sous-titres images complexes issus de disques Blu-ray (format PGS), il est recommandé d'utiliser des sous-titres au format texte pour bénéficier du recalage automatique.
+### Les sous-titres : miroir, autonomie et hauteur du son
+- **Mode miroir (par défaut) :** les sous-titres texte (SRT, ASS, VTT) héritent automatiquement des coupures, du décalage et de la conversion de cadence de la piste audio donneuse pour rester calés sur les voix.
+- **Mode sans miroir (`sync_subtitles: none`) :** un sous-titre peut rester indépendant de l'audio de sa source et recevoir son propre calage ou ses propres coupures sans modifier l'audio.
+- **Hauteur du son (pitch) :** un changement de hauteur tonal seul (ex: correction du pitch audio PAL) n'a **aucun effet sur les sous-titres**, dont les timecodes temporels restent strictement préservés.
+- Pour les sous-titres images complexes issus de disques Blu-ray (format PGS), il est recommandé d'utiliser des sous-titres au format texte pour bénéficier du recalage physique multi-segments.
 
 ---
 
