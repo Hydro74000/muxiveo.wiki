@@ -19,7 +19,7 @@ Muxiveo-cli call media.extract --request requete.json
 echo '{"inputs": ["film.mkv"]}' | Muxiveo-cli call media.inspect --request -
 ```
 
-La requête est **stricte** : clé inconnue, type faux, champ requis manquant → erreur `invalid_request` avec le chemin du champ. Les chemins relatifs partent du dossier du fichier de requête. Réponse sur stdout :
+La requête est **stricte**, job et bloc `encode` compris : clé inconnue, type faux, champ requis manquant → erreur `invalid_request` avec le chemin du champ (ex. `job.sources[0].sycn`). Les documents des commandes habituelles (`--config`, `--template`, `--batch`) restent tolérants : une clé hors contrat y est seulement signalée. Les chemins relatifs partent du dossier du fichier de requête. Réponse sur stdout (JSON indenté) :
 
 ```json
 {"api_version": 1, "operation": "media.extract", "job": "…", "status": "succeeded", "result": {"outputs": [ … ]}}
