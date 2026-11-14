@@ -42,6 +42,20 @@ La plupart du temps, l'analyse automatique trouve le décalage instantanément. 
 - **Hauteur du son (pitch) :** un changement de hauteur tonal seul (ex: correction du pitch audio PAL) n'a **aucun effet sur les sous-titres**, dont les timecodes temporels restent strictement préservés.
 - Pour les sous-titres images complexes issus de disques Blu-ray (format PGS), il est recommandé d'utiliser des sous-titres au format texte pour bénéficier du recalage physique multi-segments.
 
+### En ligne de commande
+
+Les éditions du Synchro Studio s'appliquent aussi à un fichier de calibration (instants de sortie en ms ou `HH:MM:SS.mmm`, dans l'ordre de la ligne de commande) :
+
+```bash
+Muxiveo-cli calibration show calib.json
+Muxiveo-cli calibration edit calib.json --cut 600000-602500 --silence 1:00:00-1:00:04 -o calib2.json
+Muxiveo-cli calibration edit calib.json --shift-from-segment 2:-120 --remove-junction 3 -o calib2.json
+Muxiveo-cli calibration edit calib.json --cadence-method auto --resolve-cadence ref.mkv:1 cible.mkv:2 -o calib2.json
+Muxiveo-cli sync-waveform -i film.mkv --stream 0:a:0 --start 1:00:00 --duration 30
+```
+
+Les références en chaîne d'un job (`sources[i].sync`) et la synchro propre à une piste (`tracks[i].sync`) sont décrites dans [[CLI headless|CLI-headless#synchro-en-chaîne-et-calibrations]].
+
 ---
 
 Voir aussi :

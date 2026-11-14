@@ -3,6 +3,7 @@
 - [[Accueil|Home]]
   - [Vue rapide](Home#vue-rapide)
   - [Fonctionnalités documentées](Home#fonctionnalités-documentées)
+- [[Nouveautés 5.2|Nouveautes-5.2]]
 - [[Nouveautés 5.1|Nouveautes-5.1]]
 - [♡ Soutenir Muxiveo via PayPal](https://paypal.me/muxiveo)
 - [[Choisir son workflow|Choisir-son-workflow]]
@@ -53,8 +54,14 @@
   - [Fusion DoVi / HDR10+](Workflows#fusion-dovi--hdr10)
   - [Inspection et correction HDR](Workflows#inspecter-et-corriger-le-hdr)
 - [[CLI headless|CLI-headless]]
+  - [Guide par tâche](CLI-headless#guide-par-tâche)
   - [Lancement](CLI-headless#lancement)
+  - [Aide intégrée](CLI-headless#aide-intégrée)
   - [Commandes](CLI-headless#commandes)
+  - [[Encodage et extraction|CLI-Encodage]]
+  - [[HDR en CLI|CLI-HDR]]
+  - [[API et automatisation|CLI-API-et-automatisation]]
+  - [Synchro en chaîne](CLI-headless#synchro-en-chaîne-et-calibrations)
   - [Inspection HDR](CLI-headless#inspection-hdr)
   - [Sous-titres embarqués](CLI-headless#sous-titres-embarqués-eia-608708)
   - [Cas concrets et synchronisation](CLI-headless#cas-concrets-et-synchronisation-remux--hybridation)

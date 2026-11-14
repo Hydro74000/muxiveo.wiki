@@ -50,6 +50,17 @@ muxiveo --cli batch \
 
 L'extension `.json` est optionnelle.
 
+Gérer les profils enregistrés (ceux de l'interface) :
+
+```bash
+muxiveo --cli profile list
+muxiveo --cli profile show "VF + VO"
+muxiveo --cli profile capture -i source.mkv --name "VF + VO" --save   # comme « Capturer » du Conteneur
+muxiveo --cli profile save profil.json --force                         # profil édité à la main, validé
+muxiveo --cli profile delete "Ancien"
+muxiveo --cli tmdb search "Le Bureau des légendes" --kind tv            # identifiant pour --tmdb-id
+```
+
 ## Exemple de profil décisionnel
 
 ```json

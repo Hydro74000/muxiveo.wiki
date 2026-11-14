@@ -45,6 +45,9 @@ Quand l'installation intégrée n'est pas possible (environnement en lecture seu
 Muxiveo-cli version
 Muxiveo-cli version --check --channel stable
 Muxiveo-cli version --check --channel unstable --log-format jsonl
+Muxiveo-cli version --install --yes
 ```
+
+`version --install --yes` télécharge, vérifie (SHA-256) et installe la dernière version du canal, comme l'installation intégrée, sans relancer l'interface. Une AppImage est remplacée aussitôt ; l'installeur Windows, une archive source ou l'application macOS s'installent à la fin du processus, et le compte rendu s'affiche au prochain `version --install` (et dans l'interface).
 
 La vérification consulte un flux léger par canal, puis utilise l’API GitHub en secours si nécessaire. Si le réseau est indisponible, vous pouvez continuer à travailler avec la version installée ; l’absence de réponse ne prouve pas que vous êtes à jour.

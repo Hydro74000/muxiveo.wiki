@@ -1,6 +1,21 @@
 # CLI headless
 
-`Muxiveo-cli` est le point d'entrée headless de Muxiveo. Il ne lance pas l'interface graphique et reste strictement non interactif.
+`Muxiveo-cli` est le point d'entrée headless de Muxiveo. Il ne lance pas l'interface graphique et reste strictement non interactif. Toutes les fonctions de l'interface (sauf Merge DoVi) y sont disponibles, chacune étant aussi une opération JSON de la couche de service (voir [[API et automatisation|CLI-API-et-automatisation]]).
+
+## Guide par tâche
+
+| Je veux… | Commandes | Page |
+|---|---|---|
+| Inspecter une source, partir d'un job JSON | `inspect`, `inspect --config-template` | [Contrat JSON](#contrat-json) |
+| Remuxer (pistes, métadonnées, TMDB, profils) | `remux`, `run`, `batch`, `profile …` | [Contrat JSON](#contrat-json), [[Profils CLI et JSON|Profils-cli-json]] |
+| Encoder, prévisualiser, gérer les presets | `encode`, `encode-preset`, `capabilities` | [[Encodage en CLI|CLI-Encodage]] |
+| Extraire pistes, couches Dolby Vision, HDR10+, pièces jointes | `extract`, `bluray-titles` | [[Encodage en CLI|CLI-Encodage#extraire-des-pistes-et-des-couches]] |
+| Inspecter ou corriger le HDR | `inspect --hdr`, `hdr-patch` | [[HDR en CLI|CLI-HDR]] |
+| Synchroniser des sources en chaîne, éditer une calibration | `sources[i].sync`, `--auto-sync-all`, `calibration`, `sync-scan` | [Synchro en chaîne](#synchro-en-chaîne-et-calibrations) |
+| Hybrider une saison | `hybrid` | [[Hybridation|Hybridation#en-ligne-de-commande]] |
+| Profils enregistrés, TMDB, Blu-ray | `profile list/show/save/delete/capture`, `tmdb`, `bluray-titles` | [[Profils CLI et JSON|Profils-cli-json]] |
+| Configurer, nettoyer, NVEncC, mettre à jour | `config`, `workdir`, `nvencc`, `version --install` | [[Configuration|Configuration#en-ligne-de-commande]], [[Mises à jour|Mises-a-jour]] |
+| Piloter Muxiveo depuis un programme | `call`, `operations`, `--log-format events` | [[API et automatisation|CLI-API-et-automatisation]] |
 
 ## Lancement
 
@@ -18,55 +33,71 @@ Dans les builds packages, le CLI utilise le même bundle que l'application GUI :
 
 Depuis les sources, `python3 main.py --cli ...` lance aussi le mode CLI sans initialiser l'interface graphique.
 
+## Aide intégrée
+
+```bash
+Muxiveo-cli --help                 # commandes par famille
+Muxiveo-cli help encode            # aide d'une commande : options groupées, défauts, exemples
+Muxiveo-cli help profile apply
+Muxiveo-cli help --all             # toutes les commandes
+Muxiveo-cli help --format md       # référence Markdown (docs/cli/reference.md du dépôt)
+```
+
+L'aide suit la langue de l'interface (`[ui] language`, anglais à défaut) ; les sorties des commandes ne changent pas.
+
 ## Commandes
 
-| Commande | Rôle |
+| Famille | Commandes |
 |---|---|
-| `inspect` | inspecte une source et sort du JSON |
-| `inspect --hdr static\|dynamic\|measure` | inspection HDR avec comparaison et export de rapport ; voir [HDR Studio](HDR-Studio) |
-| `inspect --config-template` | génère un template JSON de départ |
-| `schema` | affiche le schéma JSON public du contrat CLI |
-| `plugins list/install/update/remove` | gère les extensions facultatives ; voir [Plugins](Plugins) |
-| `tools` | affiche en JSON les chemins d'outils effectivement résolus par Muxiveo |
-| `version [--check] [--channel stable\|unstable]` | affiche la version ; `--check` la compare à la dernière release du canal (stable = `main`, unstable = pré-versions `devel-cli`) |
-| `validate` | valide un job/template sans exécuter ffmpeg |
-| `preview` | affiche le plan et les commandes prévues selon le backend |
-| `remux` | exécute un remux headless |
-| `batch` | applique un template à plusieurs jobs |
-| `validate --profile` | valide un `decision-profile`, ou son application si `-i` est fourni |
-| `preview --profile` | applique un profil en dry preview JSON/commande |
-| `run/remux --profile` | applique un profil et remuxe |
-| `batch --profile` | applique un profil à un dossier |
-| `hybrid` | hybridation de référence et donneur (paire ou saison entière) |
-| `sync-scan` | corrélation acoustique FFT et extraction de calibration |
-| `shift-subs` | recalage physique de fichiers sous-titres (SRT, ASS) |
+| Média | `inspect`, `validate`, `preview`, `remux`, `run`, `batch`, `extract`, `bluray-titles` |
+| Encodage | `encode` (et `--preview-image` / `--preview-video`), `encode-preset list/show/save/import/export/delete`, `capabilities` |
+| HDR | `inspect --hdr static/dynamic/measure` (`--hdr-advice`, `--hdr-fel`, `--hdr-fel-moments`), `hdr-patch` |
+| Synchro | `sync-scan`, `shift-subs`, `calibration show/edit/compose/invert`, `sync-waveform` |
+| Hybrid | `hybrid` (moteur du Hybrid Studio : `--source`, `--matching`, `--pair`, `--recipe`, `--plan`, `--export-jobs`) |
+| Profils et métadonnées | `profile validate/preview/apply/batch/list/show/save/delete/capture`, `tmdb search/details` |
+| Système | `version` (`--check`, `--install`), `tools`, `config path/show/get/set/unset/reset`, `workdir list/clean`, `plugins`, `nvencc status/install/update/remove`, `schema`, `help` |
+| API | `call`, `operations` |
 
 Exemples :
 
 ```bash
 Muxiveo-cli inspect source.mkv
-Muxiveo-cli inspect source.mkv --config-template --output sortie.mkv
-Muxiveo-cli schema --output Muxiveo-cli.schema.json
-Muxiveo-cli schema --version decision-profile
-Muxiveo-cli tools
-Muxiveo-cli version --check --log-format jsonl
+Muxiveo-cli inspect source.mkv --config-template --with-encode --output sortie.mkv
+Muxiveo-cli schema --version api
 Muxiveo-cli version --check --channel unstable
-Muxiveo-cli preview --config docs/cli/middle.json
 Muxiveo-cli preview --config docs/cli/middle.json --json
-Muxiveo-cli validate --config docs/cli/middle.json --json
 Muxiveo-cli remux -i source.mkv -o sortie.mkv
-Muxiveo-cli remux --config docs/cli/middle.json --dry-run
-Muxiveo-cli batch --template docs/cli/complexe-toutes-options-template.json --batch docs/cli/complexe-toutes-options-batch.json --force
-Muxiveo-cli batch --template template.json --batch batch.json --dry-run --log-format jsonl
-Muxiveo-cli batch --template template.json --batch batch.json --summary summary.json
-Muxiveo-cli batch --template exact-job.json --input-dir "Serie/Saison 01" --output-dir "out/Saison 01" --dry-run
-Muxiveo-cli batch --template exact-job.json --input-dir "Serie" --recursive --include "*.mkv" --exclude "*sample*" --output-dir "out"
 Muxiveo-cli batch --template exact-job.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb
-Muxiveo-cli batch --template exact-job.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb \
-    --output-template "{title}.S{season}E{episode}.{episode_title}-{group}"
-Muxiveo-cli preview --profile profil.json -i source.mkv --json
-Muxiveo-cli run --profile profil.json -i source.mkv -o sortie.mkv
-Muxiveo-cli batch --profile profil.json --input-dir "Serie" --recursive --output-dir "out" --auto-tmdb --dry-run
+Muxiveo-cli encode -i film.mkv -o film.x265.mkv --video-codec libx265 --crf 18
+Muxiveo-cli extract -i film.mkv --track v:0 --layer el -o film.el.hevc
+Muxiveo-cli hdr-patch -i film.mkv -o film.hdrfix.mkv --light-levels suggested --mdcv suggested
+Muxiveo-cli hybrid --ref-dir uhd/ --donor-dir vf/ -o sorties/ --plan
+Muxiveo-cli profile capture -i film.mkv --name "Films VF" --save
+Muxiveo-cli config set ui.theme light
+```
+
+## Synchro en chaîne et calibrations
+
+Comme les références du panneau Conteneur, une source peut être synchronisée face à une autre source, elle-même synchronisée (références en chaîne, boucle refusée) :
+
+```json
+"sources": [
+  {"path": "uhd.mkv"},
+  {"path": "bluray.mkv", "sync": {"reference": 0}},
+  {"path": "vf.mkv", "sync": {"reference": 1, "mode": "deep"}},
+  {"path": "vo.mkv", "sync": {"reference": 0, "offset_ms": -120}}
+]
+```
+
+`reference_track` / `track` choisissent les pistes (`a:0`, `s:0` ou `mkv_tid`), `mode` la mesure (`auto`, `quick`, `deep`), `calibration` ou `offset_ms` donnent la synchro sans mesure. `tracks[i].sync` synchronise une piste seule. `--auto-sync-all` mesure chaque source face à la première.
+
+Les éditions du [[Synchro Studio|Synchronisation-qualite]] existent aussi :
+
+```bash
+Muxiveo-cli calibration show calib.json
+Muxiveo-cli calibration edit calib.json --cut 600000-602500 --shift-from-segment 2:-120 -o calib2.json
+Muxiveo-cli calibration compose mesure.json position.json -o synchro.json
+Muxiveo-cli sync-waveform -i film.mkv --stream 0:a:0 --start 1:00:00 --duration 30
 ```
 
 ## Inspection HDR
@@ -826,6 +857,8 @@ Muxiveo-cli batch \
 ---
 
 ### Cas 2 : HYBRID (le Studio d’Hybridation en ligne de commande)
+
+> La commande `hybrid` utilise le moteur du Studio d'Hybridation (rôles des sources, appariement, recette, plan, exact-jobs, encodage par épisode) : options détaillées dans [[Hybridation|Hybridation#en-ligne-de-commande]].
 
 La commande `hybrid` orchestre automatiquement l'appariement d'une source de référence (qui fournit la vidéo et les chapitres) et d'une source donneuse (qui fournit l'audio et les sous-titres additionnels).
 

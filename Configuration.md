@@ -39,6 +39,22 @@ Sous Windows, `setup.py` et le démarrage de l'application peuvent auto-détecte
 | `cadence_auto_apply` (section `[sync]`) | `true` | applique automatiquement la conversion PAL ↔ Cinéma détectée |
 | `cadence_audio_method` (section `[sync]`) | `auto` | méthode de conversion audio : `auto` (analyse de hauteur/pitch), `atempo` ou `asetrate` |
 
+## En ligne de commande
+
+Les réglages du panneau Paramètres (et ceux des extensions) se lisent et s'écrivent aussi en CLI, sous la forme `section.clé` :
+
+```bash
+Muxiveo-cli config path                      # config.ini et fichier des réglages de l'interface
+Muxiveo-cli config show sync                 # valeurs effectives et provenance (ini, settings, default)
+Muxiveo-cli config set hdr.display_peak_nits 800
+Muxiveo-cli config unset ui.theme            # retire la surcharge config.ini
+Muxiveo-cli config reset ui.theme            # revient au défaut
+Muxiveo-cli workdir clean --dry-run          # comme « Nettoyer » au démarrage
+Muxiveo-cli nvencc status --check            # NVEncC : présence, version, mise à jour
+```
+
+`set` valide la valeur avant d'écrire (booléen, entier borné, choix, langue de l'interface). Après `unset`, le réglage enregistré par l'interface peut reprendre la main ; `reset` revient à la valeur par défaut.
+
 ## Choisir le multiplexage et les mises à jour
 
 Le réglage global `[matroska] mux_backend` vaut **FFmpeg** par défaut. **Auto** utilise le muxer natif lorsque le plan est compatible et explique les replis dans le journal. **Natif** refuse une opération non prise en charge au lieu de basculer. Un choix explicite dans un job CLI ou `--mux-backend` prend le dessus. Voir [[Workflows]].

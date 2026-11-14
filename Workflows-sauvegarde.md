@@ -25,3 +25,12 @@ Une source manquante peut être retrouvée à côté du JSON ou relocalisée man
 La session prête est sauvegardée automatiquement dans le dossier de configuration de l’application. **Reprendre la dernière session** recharge cet instantané à tout moment.
 
 Voir [[Hybridation]] pour les calibrations, le studio et les limites des codecs.
+
+## Équivalents en ligne de commande
+
+| Dans l'interface | En CLI |
+|---|---|
+| Exporter le workflow (exact-job) du Conteneur | `remux … --export-workflow job.json`, puis `run --config job.json` |
+| Sauvegarder les workflows du Studio d'Hybridation | `hybrid … --plan --export-jobs jobs/`, puis `batch --batch jobs/` |
+| Exporter / importer la recette du Studio | `hybrid … --save-recipe recette.json`, `hybrid … --recipe recette.json` |
+| Capturer un profil | `profile capture -i source.mkv --name NOM --save` |

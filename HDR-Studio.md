@@ -151,6 +151,13 @@ Muxiveo-cli inspect film.mkv --hdr measure --hdr-report mesures.json
 Muxiveo-cli inspect edition-a.mkv edition-b.mkv --hdr dynamic --hdr-compare --hdr-report comparaison.html
 ```
 
+Recommandations et simulation TV (`--hdr-advice`), moments FEL en PNG (`--hdr-fel-moments`) et correction des métadonnées sans interface (`hdr-patch`, équivalent de l'onglet Édition) : voir [[HDR en CLI|CLI-HDR]].
+
+```bash
+Muxiveo-cli inspect film.mkv --hdr measure --hdr-advice --hdr-display-peak 800
+Muxiveo-cli hdr-patch -i film.mkv -o film.hdrfix.mkv --light-levels suggested --mdcv suggested
+```
+
 Les options de cache, de piste et de seuil d’échec sont décrites dans [[CLI headless|CLI-headless#inspection-hdr]].
 
 ## Dépannage

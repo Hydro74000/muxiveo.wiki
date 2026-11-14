@@ -95,7 +95,27 @@ Les options avancées regroupent notamment le fichier de calibration, les seuils
 
 ## 3. Utilisation en ligne de commande (CLI)
 
-Pour les utilisateurs avancés ou l'automatisation en script :
+Pour les utilisateurs avancés ou l'automatisation en script. La commande `hybrid` utilise le moteur du Studio d'Hybridation : mêmes appariements, même sélection des pistes (recette), préparations en parallèle.
+
+### En ligne de commande
+
+```bash
+# Sources à rôles (fichiers ou dossiers) ; --ref/--donor/--ref-dir/--donor-dir en sont des alias
+Muxiveo-cli hybrid --source master=uhd/ --source donor-audio=vf/ --source donor-sub=st/ -o sorties/
+# Appariement par similarité des titres ou par ordre ; paires manuelles
+Muxiveo-cli hybrid --ref-dir uhd/ --donor-dir bluray/ --matching fuzzy -o sorties/
+Muxiveo-cli hybrid --pair "uhd/a.mkv::vf/x.mkv" -o sorties/
+# Recette exportée du Studio (« Exporter la recette… ») et langues en options
+Muxiveo-cli hybrid --ref-dir uhd/ --donor-dir vf/ --recipe saison.json --donor-sub-langs fre,eng -o sorties/
+# Plan sans exécution, exact-jobs finalisés à corriger puis lancer par batch
+Muxiveo-cli hybrid --ref-dir uhd/ --donor-dir vf/ -o sorties/ --plan --export-jobs jobs/ --save-recipe recette.json
+Muxiveo-cli batch --batch jobs/
+# Synchro manuelle ou aucune, encodage de chaque épisode
+Muxiveo-cli hybrid --ref-dir uhd/ --donor-dir vf/ -o sorties/ --sync manual --shift-ms -300
+Muxiveo-cli hybrid --ref-dir uhd/ --donor-dir vf/ -o sorties/ --video-codec libx265 --crf 18
+```
+
+Sans recette ni profil, la sélection est celle du Studio : audio du master en anglais, japonais ou VO, audio et sous-titres français des donneurs.
 
 ### Assembler un film
 ```bash
@@ -139,6 +159,8 @@ Muxiveo-cli hybrid \
 - `--sync-mode physical` : Synchronisation physique *Zero Delay* (trim ou injection de silence propre).
 - `--dry-run` : Simule l'analyse et calcule les décalages sans créer de fichier final.
 - `--export-workflow dossier/` : Enregistre les workflows JSON par épisode sans produire les vidéos.
+- `--plan`, `--export-jobs dossier/`, `--save-recipe fichier.json` : plan JSON (appariement, pistes, calibrations, sorties), exact-jobs finalisés, recette effective.
+- `--source`, `--matching`, `--pair`, `--recipe`, `--keep-master-audio`, `--donor-audio-langs`, `--donor-sub-langs`, `--exclude-langs`, `--sync`, `--shift-ms` : sources, appariement et recette du Studio.
 
 Retrouvez tous les cas concrets illustrés et les schémas dans la documentation [[CLI headless|CLI-headless#cas-concrets-et-synchronisation-remux--hybridation]].
 
