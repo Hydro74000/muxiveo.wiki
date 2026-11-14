@@ -31,7 +31,7 @@ Sur stderr, une ligne JSON par événement : `state`, `log`, `progress` (opérat
 
 ## Lots et annulation
 
-Les lots (`media.batch`, `profile.batch`, `hybrid.run`) créent un job enfant par élément. Le résultat liste chaque élément et vaut `succeeded`, `partial` (code retour 7), `failed` ou `cancelled`. Les collisions de sorties sont refusées avant le premier job. Ctrl+C arrête proprement : processus tués, fichiers `.partial` et dossiers de travail supprimés ; une sortie déjà publiée reste.
+Les lots (`media.batch`, `profile.batch`, `hybrid.run`) créent un job enfant par élément. Le résultat liste chaque élément et vaut `succeeded`, `partial`, `failed` ou `cancelled` : c'est aussi l'état final du lot et le `status` de la réponse, avec le code retour 7 dès qu'il n'est pas `succeeded`. Les collisions de sorties sont refusées avant le premier job. Ctrl+C arrête proprement : processus tués, fichiers `.partial` et dossiers de travail supprimés ; une sortie déjà publiée reste.
 
 ## Codes retour
 
@@ -43,7 +43,7 @@ Les lots (`media.batch`, `profile.batch`, `hybrid.run`) créent un job enfant pa
 | 4 | outil manquant |
 | 5 | sortie existante |
 | 6 | échec, ressource occupée ou annulation |
-| 7 | lot partiel |
+| 7 | lot partiel, en échec ou interrompu |
 | 8 | mise à jour disponible (`version --check`) |
 
 Référence détaillée : `docs/cli/api.md` du dépôt.
