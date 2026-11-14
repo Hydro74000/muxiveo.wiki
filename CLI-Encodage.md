@@ -43,6 +43,8 @@ Muxiveo-cli capabilities --section encoders
 
 Les aperçus sont de vrais encodages (image ou extrait), copiés dans le dossier demandé. Les presets sont ceux de l'interface ; un preset n'enregistre que les réglages d'encodeur (le HDR reste celui de la source).
 
+Source HDR vers un codec sans HDR (H.264…) : sortie SDR par défaut (tone mapping coché d'office, comme dans le panneau ; `--video-set tonemap.enabled=false` l'empêche). Au retour sur un codec HDR, les options HDR10, Dolby Vision et HDR10+ retirées pour ce codec sont rétablies.
+
 ## Extraire des pistes et des couches
 
 ```bash
