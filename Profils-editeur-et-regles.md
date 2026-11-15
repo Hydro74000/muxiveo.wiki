@@ -33,6 +33,10 @@ Deux départs sont possibles :
 - **Profil vide** : construire les règles à la main ;
 - **Capturer l'état courant** : partir de la table de pistes actuelle puis ajuster.
 
+Un titre ou une langue vidés dans la table sont capturés comme un effacement, rejoué à l'application du profil ;
+une valeur jamais renseignée ne produit aucune action. Dans l'éditeur, la case **Effacer** à côté de **Langue** et
+de **Titre pattern** écrit cet effacement ; un champ vide n'écrit rien.
+
 Les modèles disponibles couvrent les usages principaux : sélection vidéo, garder une langue, exclure commentaire, renommer, flags, ordre, variante audio et tag temporaire.
 
 ## Comprendre une règle
