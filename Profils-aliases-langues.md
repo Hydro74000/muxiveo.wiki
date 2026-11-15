@@ -60,7 +60,7 @@ Keywords disponibles :
 
 ```text
 {type} {source_index} {track_index}
-{language} {lang} {lang_name} {source_language}
+{language} {lang} {lang_name} {source_language} {file_language}
 {title} {source_title}
 {codec} {codec_raw} {codec_name} {channels} {channel_layout} {audio_object}
 {atmos} {dtsx} {codec_atmos} {codec_dtsx}

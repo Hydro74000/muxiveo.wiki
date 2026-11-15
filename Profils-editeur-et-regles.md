@@ -37,6 +37,11 @@ Un titre ou une langue vidés dans la table sont capturés comme un effacement, 
 une valeur jamais renseignée ne produit aucune action. Dans l'éditeur, la case **Effacer** à côté de **Langue** et
 de **Titre pattern** écrit cet effacement ; un champ vide n'écrit rien.
 
+Les règles capturées retrouvent leurs pistes par la langue lue dans le fichier (`{file_language}`, jamais modifiée
+par les éditions ni par les règles) : elles s'appliquent aussi bien à un fichier fraîchement inspecté qu'à un
+tableau déjà modifié ou une deuxième fois. L'éditeur réécrit seulement ce que vous modifiez : une règle ouverte puis
+enregistrée sans changement ressort identique (ordre des actions, actions répétées, critères non affichés).
+
 Les modèles disponibles couvrent les usages principaux : sélection vidéo, garder une langue, exclure commentaire, renommer, flags, ordre, variante audio et tag temporaire.
 
 ## Comprendre une règle
