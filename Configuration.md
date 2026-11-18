@@ -91,7 +91,6 @@ Vous pouvez définir explicitement dans `config.ini` :
 - `ffmpeg`, `ffprobe`
 - `mediainfo`
 - `dovi_tool`, `hdr10plus_tool`
-- `eac3to`
 
 Exemple :
 

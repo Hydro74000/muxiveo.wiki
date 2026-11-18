@@ -8,7 +8,6 @@
 | `dovi_tool` | extraction, injection, vérification et édition Dolby Vision dans HDR Studio |
 | `hdr10plus_tool` | extraction, injection et correction des métadonnées HDR10+ |
 | `NVEncC` | encodage et filtres NVIDIA, facultatif |
-| `eac3to` | traitements audio avancés sous Windows, facultatif |
 | `muxiveo-rife` | interpolation GPU fournie par le [plugin MVO-RIFE](Plugin-MVO-RIFE) |
 | `nvidia-smi` | fallback de détection NVENC sous Linux |
 
