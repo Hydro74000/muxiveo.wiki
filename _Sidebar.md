@@ -45,7 +45,7 @@
 - [[Configuration|Configuration]]
   - [Priorité des réglages](Configuration#priorité-des-réglages)
   - [Paramètres principaux](Configuration#paramètres-principaux)
-  - [Buffer RAM](Configuration#buffer-ram)
+  - [Pic de l'écran (HDR Studio)](Configuration#pic-de-lécran-hdr-studio)
   - [Outils configurables](Configuration#outils-configurables)
 - [[Workflows|Workflows]]
   - [Conteneur & Encodage](Workflows#conteneur-et-remuxage)

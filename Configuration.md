@@ -27,12 +27,10 @@ Sous Windows, `setup.py` et le démarrage de l'application peuvent auto-détecte
 | `tensorrt_enabled` (section `[plugins]`) | `true` | autorise l’accélération TensorRT lorsqu’elle est installée et compatible |
 | `release_group_tag_enabled` (section `[paths]`) | `false` | ajoute le suffixe de groupe au nom de sortie |
 | `release_group_tag` (section `[paths]`) | vide | nom du groupe, utilisé lorsque le suffixe est activé ; vide = `NoGroup` |
-| `display_peak_nits` (section `[hdr]`) | `1000` | pic de l’écran pour la simulation de tone mapping dans [HDR Studio](HDR-Studio), de 100 à 10 000 nits |
 | `tmdb_api_key` | vide | clé API TMDB v3 utilisée par la recherche IMDb/TMDB |
 | `tmdb_bearer_token` | vide | token Bearer TMDB v4 (utilisé si `tmdb_api_key` est vide, ou via `MUXIVEO_TMDB_BEARER_TOKEN`) |
 | `generate_nfo` | `true` | génère un fichier `.nfo` MediaInfo à côté du MKV final après workflow réussi |
-| `ram_buffer_enabled` | `true` | autorise l'usage de `/dev/shm` pour les HEVC intermédiaires si disponible |
-| `ram_buffer_threshold_pct` | `15` | pourcentage minimal de RAM libre à conserver pour activer ce buffer |
+| `ram_buffer_threshold_pct` (section `[encoding]`) | `15` | réserve de RAM libre (%) : un encodage vidéo de plus ne démarre en parallèle (pipeline multi-pistes) que si elle reste disponible ; 0 = aucune réserve |
 | `rewrite_enabled` (section `[sync]`) | `false` | autorise la réécriture physique expérimentale des offsets sous-titres/audio |
 | `advanced_audio_rewrite_enabled` (section `[sync]`) | `false` | autorise les stratégies audio avancées pour TrueHD/MLP, DTS/DTS-HD/DTS:X, EAC3+JOC/Atmos, PCM/LPCM, lossless et lossy |
 | `quick_audio_check` (section `[sync]`) | `true` | vérification rapide de synchronisation audio avant de basculer sur l'analyse continue |
@@ -46,7 +44,7 @@ Les réglages du panneau Paramètres (et ceux des extensions) se lisent et s'éc
 ```bash
 Muxiveo-cli config path                      # config.ini et fichier des réglages de l'interface
 Muxiveo-cli config show sync                 # valeurs effectives et provenance (ini, settings, default)
-Muxiveo-cli config set hdr.display_peak_nits 800
+Muxiveo-cli config set ui.log_max_lines 5000
 Muxiveo-cli config unset ui.theme            # retire la surcharge config.ini
 Muxiveo-cli config reset ui.theme            # revient au défaut
 Muxiveo-cli workdir clean --dry-run          # comme « Nettoyer » au démarrage
@@ -63,26 +61,9 @@ Les canaux de l’application sont décrits dans [[Mises à jour|Mises-a-jour]] 
 
 Le suffixe de groupe se règle dans **Chemins**. Il s’ajoute au nom de sortie lorsque l’option est activée ; vérifiez le nom proposé avant le lancement, notamment en batch.
 
-## Buffer RAM
+## Pic de l'écran (HDR Studio)
 
-Le workflow d'encodage peut placer les fichiers HEVC temporaires en RAM pour limiter les E/S disque.
-
-Conditions d'utilisation :
-
-- `ram_buffer_enabled = true`
-- un répertoire RAM-backed disponible et inscriptible (`/dev/shm`)
-- après allocation estimée, la RAM libre reste au-dessus du seuil `ram_buffer_threshold_pct`
-
-Comportement :
-
-- si toutes les conditions sont remplies, les intermédiaires HEVC sont écrits en RAM
-- sinon, fallback automatique vers le dossier temporaire sur disque (`work_dir` ou temporaire système)
-- la décision est réévaluée à chaque allocation
-
-Limite Windows :
-
-- l'application ne s'appuie pas sur un backend RAM standard sur Windows
-- le chemin par défaut reste donc disque pour garantir un comportement stable et compatible avec les outils externes (`ffmpeg`, `dovi_tool`, `hdr10plus_tool`) qui attendent des chemins de fichiers classiques
+Le pic de luminance de l'écran simulé se règle dans l'onglet **Luminance** de [HDR Studio](HDR-Studio) (100 à 10 000 nits, 1000 par défaut) ; la dernière valeur choisie est retenue d'une session à l'autre. Ce n'est pas un réglage de `config.ini`. En CLI : `--hdr-display-peak` (`inspect --hdr --hdr-advice`) et `--display-peak` (`hdr-patch`), sinon la valeur retenue par HDR Studio.
 
 ## Outils configurables
 

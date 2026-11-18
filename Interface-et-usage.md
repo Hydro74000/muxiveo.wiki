@@ -501,7 +501,7 @@ Le panneau **Paramètres** est un éditeur complet de `config.ini` intégré à 
 - **Chemins** : dossier de travail, dossier de sortie, dossier app data
 - **Matroska** : choix du multiplexage Auto, Natif ou FFmpeg
 - **Outils externes** : chemins explicites pour chaque outil (`ffmpeg`, `ffprobe`, `mediainfo`, `dovi_tool`, `hdr10plus_tool`, etc.)
-- **Encodage** : buffer RAM ; les anciens réglages globaux profil DoVi/compat-id sont signalés comme inutilisés, utilisez les options de la piste vidéo
+- **Encodage** : réserve de RAM libre et nombre d'encodages vidéo en parallèle (pipeline multi-pistes) ; profil et compatibilité Dolby Vision se règlent sur la piste vidéo
 - **Logs** : niveau de verbosite, journal fichier, rotation et capture des sorties outils dans les options
 - **Métadonnées** : auth TMDB via clé API v3 (`tmdb_api_key`) ou token Bearer v4 (`tmdb_bearer_token`), génération optionnelle de `.nfo` (`generate_nfo`)
 
