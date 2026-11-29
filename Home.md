@@ -21,7 +21,9 @@ Muxiveo est un logiciel libre et open source (licence GNU GPLv3) permettant de p
 
 ## Commencer
 
-> **Nouveau sur Muxiveo ?** Suivez le **[[Tutoriel débutant : le remux (panneau Conteneur)|Tutoriel-debutant]]** (pas-à-pas illustré : pistes, flags, TMDB, chapitres, synchro audio, tags et pièces jointes).
+> **Nouveau sur Muxiveo ?** Suivez les guides pas-à-pas illustrés :
+> - **[[Tutoriel Remux (panneau Conteneur)|Tutoriel-debutant]]** — pistes, flags, TMDB, chapitres, synchro audio, tags et pièces jointes.
+> - **[[Tutoriel Encodage (panneau Encodage)|Tutoriel-encodage]]** — compresser, variantes audio, spécificités Muxiveo, options HDR (DoVi, HDR10+, FEL), débruitage MVO-R2 et interpolation MVO-RIFE.
 
 Installez Muxiveo en suivant [[Installation]], puis vérifiez les outils dans le **Tableau de bord**. Le guide [[Choisir son workflow|Choisir-son-workflow]] vous oriente selon le résultat souhaité.
 
@@ -45,7 +47,8 @@ _HDR Studio affiche les courbes et les contrôles HDR. Exemple avec données de 
 
 ## Navigation
 
-- [[Tutoriel débutant|Tutoriel-debutant]]
+- [[Tutoriel Remux|Tutoriel-debutant]]
+- [[Tutoriel Encodage|Tutoriel-encodage]]
 - [[Choisir son workflow|Choisir-son-workflow]]
 - [[Installation]]
 - [[Interface et usage|Interface-et-usage]]

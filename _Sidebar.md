@@ -14,6 +14,13 @@
   - [Chapitres](Tutoriel-debutant#5-chapitres)
   - [Synchro audio et contraintes](Tutoriel-debutant#6-synchro-audio--offset-vs-sync-réelle-et-contraintes)
   - [Tags et pièces jointes](Tutoriel-debutant#7-tags-et-pièces-jointes)
+- [[Tutoriel Encodage|Tutoriel-encodage]]
+  - [Les 4 onglets d’Encodage](Tutoriel-encodage#1-préparer-un-encodage-en-4-onglets)
+  - [Modes d’encodage](Tutoriel-encodage#2-choisir-un-mode-dencodage-sans-se-perdre-dans-les-options)
+  - [Options HDR (DoVi, HDR10+, SDR)](Tutoriel-encodage#3-options-hdr--conservation-profils-dolby-vision-hdr10-et-sdr)
+  - [Spécificités Muxiveo](Tutoriel-encodage#4-spécificités-muxiveo)
+  - [Débruitage MVO-R2](Tutoriel-encodage#5-filtre-spécifique--débruitage-mvo-r2)
+  - [Interpolation MVO-RIFE](Tutoriel-encodage#6-filtre-spécifique--interpolation-mvo-rife)
 - [[Choisir son workflow|Choisir-son-workflow]]
 - [[Encodage vidéo et HDR|Encodage-video-et-HDR]]
 - [[HDR Studio|HDR-Studio]]

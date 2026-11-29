@@ -139,6 +139,7 @@ Quand vous assemblez une vidéo de référence avec l’audio ou les sous-titres
 
 ## Pour aller plus loin
 
+- [[Tutoriel Encodage|Tutoriel-encodage]] — compresser, convertir l’audio, gérer le HDR et utiliser les filtres MVO-R2 / MVO-RIFE.
 - [[Choisir son workflow|Choisir-son-workflow]] — savoir quand passer du remux à l’encodage ou au HDR Studio.
 - [[Sauvegarde et reprise|Workflows-sauvegarde]] — enregistrer et réutiliser un workflow JSON.
 - [[Hybridation et synchronisation|Hybridation]] — traiter une saison complète dans le Studio d’Hybridation.
