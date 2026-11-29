@@ -9,9 +9,9 @@ L’interpolation modifie l’image et nécessite un réencodage. Elle change au
 
 ## Prérequis et installation
 
-Installez **Interpolation d’images (MVO-RIFE)** dans [[Extensions|Plugins]]. Le moteur fonctionne avec un GPU Vulkan sous Linux x86-64, Windows x64 et macOS Apple Silicon. Une carte NVIDIA n’est pas obligatoire. Les paquets tout inclus contiennent déjà l’interpolation.
+Installez **Moteur vidéo MVO (débruitage, interpolation)** dans [[Extensions|Plugins]]. Cette extension porte à la fois l’interpolation MVO-RIFE et le [[débruitage MVO-R2|Debruitage-MVO-R2]]. Le moteur fonctionne avec un GPU Vulkan sous Linux x86-64, Windows x64 et macOS Apple Silicon. Une carte NVIDIA n’est pas obligatoire. Les paquets tout inclus contiennent déjà le moteur.
 
-Consultez la version installée et les mises à jour compatibles dans **Extensions** ; l’interpolation peut être mise à jour indépendamment de l’application.
+Consultez la version installée et les mises à jour compatibles dans **Extensions** ; le moteur peut être mis à jour indépendamment de l’application.
 
 ## Obtenir une vidéo plus fluide
 
@@ -56,6 +56,10 @@ En cas de mémoire insuffisante, passez à Light ou Fast, puis réessayez sur un
 ## Accélération NVIDIA
 
 Le plugin [[TensorRT|Plugin-TensorRT]] peut accélérer les cinq préréglages sur une carte compatible. Il reste facultatif ; MVO-RIFE utilise Vulkan lorsqu’il n’est pas disponible.
+
+## Débruiter avant d’interpoler
+
+Si le [[débruitage MVO-R2|Debruitage-MVO-R2]] est aussi actif sur la piste, il est appliqué en premier, puis l’interpolation, dans le même passage du moteur. Retirer le grain avant de créer les images intermédiaires évite d’inventer du grain dans ces images.
 
 ## Audio, durée et HDR
 

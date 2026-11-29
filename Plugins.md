@@ -8,21 +8,22 @@ Les plugins ajoutent des fonctions facultatives à Muxiveo. Vous choisissez ceux
 
 | Plugin | Pour quel besoin ? | Disponibilité |
 |---|---|---|
-| [Interpolation MVO-RIFE](Plugin-MVO-RIFE) (`mvo-rife`) | Créer des images intermédiaires pour une vidéo plus fluide | Linux x86-64, Windows x64, macOS Apple Silicon ; GPU Vulkan |
-| [Accélération NVIDIA TensorRT](Plugin-TensorRT) (`mvo-rife-trt`) | Accélérer le calcul MVO-RIFE sur une carte NVIDIA compatible | Linux x86-64 et Windows x64 ; MVO-RIFE requis |
+| Moteur vidéo MVO (`mvo-rife`) : [débruitage MVO-R2](Debruitage-MVO-R2) et [interpolation MVO-RIFE](Plugin-MVO-RIFE) | Retirer le grain et le bruit en gardant le détail ; créer des images intermédiaires pour une vidéo plus fluide | Linux x86-64, Windows x64, macOS Apple Silicon ; GPU Vulkan |
+| [Accélération NVIDIA TensorRT](Plugin-TensorRT) (`mvo-rife-trt`) | Accélérer le débruitage et l’interpolation sur une carte NVIDIA compatible | Linux x86-64 et Windows x64 ; moteur vidéo MVO requis |
 | [Modèles d’interpolation](Plugin-Modeles-RIFE) (`mvo-rife-models`) | Comprendre les modèles affinés utilisés par les préréglages MVO-RIFE | Ressources livrées avec l’interpolation ; aucune carte séparée dans Extensions |
 | [Merge FEL](Plugin-Merge-FEL) (`mvo-fel`) | Intégrer l’apport FEL aux pixels avant encodage ; mesurer la luminance et analyser le FEL dans HDR Studio | Linux x86-64, Windows x64, macOS Apple Silicon ; CPU ou GPU selon les capacités |
+| [NVEncC](#nvencc) (extension externe) | Encodeur NVIDIA autonome proposé dans le panneau Encodage | Linux x86-64, Windows x64 ; GPU NVIDIA |
 
 ## Installer et utiliser
 
 1. Ouvrez **Extensions** et attendez la fin de la vérification de la machine.
 2. Choisissez **Installer…** sur l’extension souhaitée. Consultez les licences proposées ; TensorRT demande l’acceptation de la licence NVIDIA.
 3. Laissez le téléchargement et la vérification se terminer. Pour TensorRT, la préparation des moteurs peut également prendre du temps.
-4. Revenez dans **Encodage**, sélectionnez la piste vidéo à réencoder et activez la fonction souhaitée. Pour mesurer une source sans la réencoder, ouvrez **HDR Studio** avec mvo-fel 0.4.0 ou plus récent.
+4. Revenez dans **Encodage**, sélectionnez la piste vidéo à réencoder et activez la fonction souhaitée (filtre **Débruitage**, ligne **Interpolation**, intégration FEL). Pour mesurer une source sans la réencoder, ouvrez **HDR Studio** avec mvo-fel 0.4.0 ou plus récent.
 
 Les extensions incompatibles sont regroupées sous **Non compatibles avec cette machine**, avec la raison. Un état « en vérification » signifie que la détection n’est pas terminée.
 
-Les paquets tout inclus embarquent MVO-RIFE. Une version installée dans votre dossier utilisateur est prioritaire sur celle du paquet. TensorRT reste une installation facultative.
+Les paquets tout inclus embarquent le moteur vidéo MVO. Une version installée dans votre dossier utilisateur est prioritaire sur celle du paquet. TensorRT reste une installation facultative.
 
 ## Mettre à jour ou supprimer
 
@@ -32,7 +33,18 @@ Les mises à jour automatiques des extensions peuvent être désactivées dans l
 
 Muxiveo choisit la version la plus récente compatible avec l’application et votre plateforme. Si le catalogue est injoignable, il utilise sa version de repli connue. Le téléchargement et les fichiers sont vérifiés par empreinte SHA-256 avant activation ; l’ancienne extension reste utilisée jusqu’à la bascule.
 
-Supprimer TensorRT retire l’accélération supplémentaire ; MVO-RIFE peut continuer sur Vulkan. Supprimer MVO-RIFE rend l’interpolation indisponible jusqu’à sa réinstallation.
+Supprimer TensorRT retire l’accélération supplémentaire ; le moteur vidéo MVO continue sur Vulkan. Supprimer le moteur vidéo MVO rend le débruitage MVO-R2 et l’interpolation indisponibles jusqu’à sa réinstallation (le débruitage NLMeans reste utilisable).
+
+## NVEncC
+
+NVEncC est un encodeur NVIDIA indépendant (projet NVEnc de rigaya), proposé dans le panneau Encodage à côté de NVENC. Ce n’est pas une extension Muxiveo, mais la page **Extensions** le présente dans une carte **NVEncC** pour l’installer, le mettre à jour ou le supprimer.
+
+- **AllInc** : NVEncC est déjà inclus.
+- **AllInc NoVidia** : au premier lancement, si un GPU NVIDIA est détecté, Muxiveo l’installe automatiquement (sinon, installation possible plus tard depuis la carte).
+- **Linux** : installation par le gestionnaire de paquets (apt ou dnf, mot de passe administrateur demandé). Si ce n’est pas possible, notamment sur une distribution immuable, NVEncC est installé dans votre dossier utilisateur.
+- **Windows** : installation dans votre dossier utilisateur (`%LOCALAPPDATA%\Muxiveo\tools\nvencc`).
+
+**Supprimer** ne retire que la copie installée dans le dossier utilisateur ; un paquet système se désinstalle avec le gestionnaire de paquets. En ligne de commande : `Muxiveo-cli nvencc status|install|update|remove`.
 
 ## Emplacements
 
@@ -61,7 +73,8 @@ Muxiveo-cli plugins remove mvo-rife-trt
 
 | Situation | Que faire ? |
 |---|---|
-| Interpolation absente | Installer MVO-RIFE, puis sélectionner un codec vidéo autre que Copy |
+| Interpolation ou MVO-R2 absent | Installer le moteur vidéo MVO, puis sélectionner un codec vidéo autre que Copy |
+| Option MVO-R2 grisée (netteté, mode) | Mettre à jour le moteur vidéo MVO |
 | Extension incompatible | Lire la raison indiquée ; vérifier architecture, GPU et pilote |
 | Installation impossible | Vérifier l’accès à GitHub, l’espace libre et les droits sur le dossier utilisateur |
 | TensorRT installé, Vulkan utilisé | Vérifier le pilote et les messages du journal ; consulter [Plugin TensorRT](Plugin-TensorRT) |

@@ -63,3 +63,11 @@ La distribution tout-inclus de Muxiveo intègre ou appelle plusieurs outils open
 Conformément aux exigences de la GNU GPL :
 * Le code source de Muxiveo est accessible à tout moment sur GitHub : [https://github.com/Hydro74000/Muxiveo](https://github.com/Hydro74000/Muxiveo).
 * Pour les binaires statiques FFmpeg distribués avec les paquets tout-inclus, le code source correspondant exact et les scripts de compilation sont documentés dans le fichier [SOURCES.md](https://github.com/Hydro74000/Muxiveo/blob/main/SOURCES.md) conformément à l'offre écrite requise par la GPL.
+
+---
+
+## 6. Confidentialité
+
+Muxiveo fonctionne localement et n'envoie jamais vos fichiers média. Les seules communications réseau (recherche
+TMDB, vérification des mises à jour, flux et téléchargement des extensions, NVEncC) et les réglages qui les
+contrôlent sont décrits dans le fichier [PRIVACY](https://github.com/Hydro74000/Muxiveo/blob/main/PRIVACY).

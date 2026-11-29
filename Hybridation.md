@@ -41,6 +41,8 @@ Idéal pour traiter une saison complète sans effort :
 4. *(Optionnel)* Cliquez sur un épisode pour visualiser les courbes sonores et écouter le résultat grâce au bouton **Pré-écoute**. La carte « Recalage et pré-écoute » est repliée par défaut pour garder la vue dégagée.
 5. Utilisez **Lancer l’hybridation** dans la barre d’exécution commune pour démarrer la création de vos épisodes hybrides.
 
+**Réutiliser vos choix avec une recette.** Les boutons **Exporter la recette…** et **Importer la recette…**, sous l’épisode témoin, enregistrent puis rechargent dans un fichier JSON la sélection des pistes et les réglages de la saison (langues et titres modifiés, variantes audio, synchronisation, fondu, nom de sortie…). Pratique pour traiter une nouvelle saison de la même série, ou pour lancer la même hybridation en ligne de commande (`--recipe`).
+
 ### B. Le panneau Conteneur (pour un film individuel)
 
 Pour assembler un film :

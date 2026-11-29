@@ -10,6 +10,8 @@ L'application résout ses paramètres dans cet ordre :
 
 Sous Windows, `setup.py` et le démarrage de l'application peuvent auto-détecter les outils et renseigner automatiquement la section `[tools]` de `config.ini`.
 
+Le plus simple est de passer par le panneau **Paramètres** (un onglet par section, voir [[Interface et usage|Interface-et-usage#paramètres]]) : il n'écrit dans `config.ini` que les valeurs modifiées et vérifie chaque valeur avant de l'enregistrer. Une clé laissée vide dans `config.ini` revient à la valeur par défaut.
+
 ## Paramètres principaux
 
 | Paramètre | Défaut | Description |
@@ -19,9 +21,10 @@ Sous Windows, `setup.py` et le démarrage de l'application peuvent auto-détecte
 | `theme` | `dark` | thème visuel (`dark` ou `light`) |
 | `language` | auto-détecté | langue de l'interface (`fra` ou `eng`) |
 | `startup_panel` | `dashboard` | panneau ouvert au démarrage (`dashboard`, `container`, `encoding`, `hybrid`, `hdr`, `dovi`, `extensions`, `settings`) |
-| `mux_backend` (section `[matroska]`) | `ffmpeg` | assembleur final : `ffmpeg`, `auto` ou `native` |
+| `mux_backend` (section `[matroska]`) | `auto` | assembleur final : `ffmpeg`, `auto` ou `native` |
+| `regenerate_statistics` (section `[matroska]`) | `true` | écrit les statistiques de chaque piste (débit, durée, nombre d'images) lues par MediaInfo |
 | `update_channel` (section `[ui]`) | `stable`, ou `unstable` pour un build de préversion | canal de mise à jour : `stable` ou `unstable` |
-| `check_updates` (section `[ui]`) | `true` | vérifie les mises à jour au démarrage (au plus une fois par 24 h) |
+| `check_updates` (section `[ui]`) | `true` | vérifie les mises à jour à chaque démarrage |
 | `update_popup` (section `[ui]`) | `true` | affiche une fenêtre popup de notification de mise à jour au démarrage |
 | `auto_update` (section `[plugins]`) | `true` | mises à jour automatiques des extensions |
 | `tensorrt_enabled` (section `[plugins]`) | `true` | autorise l’accélération TensorRT lorsqu’elle est installée et compatible |
@@ -30,6 +33,9 @@ Sous Windows, `setup.py` et le démarrage de l'application peuvent auto-détecte
 | `tmdb_api_key` | vide | clé API TMDB v3 utilisée par la recherche IMDb/TMDB |
 | `tmdb_bearer_token` | vide | token Bearer TMDB v4 (utilisé si `tmdb_api_key` est vide, ou via `MUXIVEO_TMDB_BEARER_TOKEN`) |
 | `generate_nfo` | `true` | génère un fichier `.nfo` MediaInfo à côté du MKV final après workflow réussi |
+| `threads` (section `[ffmpeg]`) | cœurs logiques × 0,75 | threads de calcul de FFmpeg (décodage, filtres, x264, SVT-AV1…) ; 0 = choix de FFmpeg ; sans effet sur x265 |
+| `x265_frame_threads` (section `[ffmpeg]`) | `0` (auto) | images encodées en parallèle par x265 (1 à 16) ; x265 utilise toujours tous les cœurs, limitez-les avec `pools=N` dans les paramètres avancés de la piste |
+| `max_parallel_video_encodes` (section `[encoding]`) | `1` | nombre maximal de pistes vidéo encodées en même temps (projet à plusieurs pistes vidéo) |
 | `ram_buffer_threshold_pct` (section `[encoding]`) | `15` | réserve de RAM libre (%) : un encodage vidéo de plus ne démarre en parallèle (pipeline multi-pistes) que si elle reste disponible ; 0 = aucune réserve |
 | `rewrite_enabled` (section `[sync]`) | `false` | autorise la réécriture physique expérimentale des offsets sous-titres/audio |
 | `advanced_audio_rewrite_enabled` (section `[sync]`) | `false` | autorise les stratégies audio avancées pour TrueHD/MLP, DTS/DTS-HD/DTS:X, EAC3+JOC/Atmos, PCM/LPCM, lossless et lossy |
@@ -55,7 +61,7 @@ Muxiveo-cli nvencc status --check            # NVEncC : présence, version, mise
 
 ## Choisir le multiplexage et les mises à jour
 
-Le réglage global `[matroska] mux_backend` vaut **FFmpeg** par défaut. **Auto** utilise le muxer natif lorsque le plan est compatible et explique les replis dans le journal. **Natif** refuse une opération non prise en charge au lieu de basculer. Un choix explicite dans un job CLI ou `--mux-backend` prend le dessus. Voir [[Workflows]].
+Le réglage global `[matroska] mux_backend` vaut **Auto** par défaut : le muxer natif pour toute sortie `.mkv` que le plan permet, sinon FFmpeg avec la raison dans le journal. Un réglage **FFmpeg** enregistré par une version antérieure à la 5.2 (ancien défaut) passe une fois à Auto ; une valeur `ffmpeg` écrite dans `config.ini` est respectée. **Natif** refuse une opération non prise en charge au lieu de basculer. Un choix explicite dans un job CLI ou `--mux-backend` prend le dessus. Voir [[Workflows]].
 
 Les canaux de l’application sont décrits dans [[Mises à jour|Mises-a-jour]] ; la gestion des extensions dans [[Plugins]]. `MUXIVEO_CONFIG_HOME` permet de choisir un autre dossier de configuration. Sous Windows, les préférences de l’interface sont dans `muxiveo.conf`, distinct de `config.ini`.
 
@@ -72,6 +78,10 @@ Vous pouvez définir explicitement dans `config.ini` :
 - `ffmpeg`, `ffprobe`
 - `mediainfo`
 - `dovi_tool`, `hdr10plus_tool`
+- `nvencc` (NVEncC, détecté seulement avec un GPU NVIDIA)
+- `muxiveo_rife` (moteur vidéo MVO : utilisé seulement si l'extension n'est pas installée depuis **Extensions**, qui reste prioritaire)
+
+Un champ vide laisse Muxiveo détecter l'outil (outils embarqués des paquets tout inclus, puis `PATH`).
 
 Exemple :
 

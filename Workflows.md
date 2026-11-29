@@ -18,11 +18,11 @@ La copie ne recomprime pas l’image. Une conversion audio, une synchronisation 
 
 | Réglage | Comportement |
 |---|---|
-| **Auto** | Utilise le muxer natif lorsque le projet est compatible, sinon FFmpeg avec une explication dans le journal |
+| **Auto** (par défaut) | Utilise le muxer natif pour toute sortie `.mkv` que le projet permet, sinon FFmpeg avec une explication dans le journal |
 | **Natif** | Utilise le muxer intégré ; refuse une opération non prise en charge |
 | **FFmpeg** | Utilise FFmpeg pour l’assemblage |
 
-Le muxer natif ne nécessite pas MKVToolNix. FFmpeg reste nécessaire pour les encodages et certaines préparations. Le choix global se fait dans [[Configuration]] ; un job ou une commande CLI peut le préciser pour un traitement.
+Le muxer natif écrit les paquets de toutes les pistes dans l’ordre de leurs horodatages, quelle que soit la disposition des sources (audio ou sous-titres d’une autre source, sous-titres rangés hors de l’ordre d’affichage par certains disques UHD) ; le journal signale une piste qui resterait écrite plus de 2 s en retard. Il ne nécessite pas MKVToolNix. FFmpeg reste nécessaire pour les encodages et certaines préparations. Le choix global se fait dans [[Configuration]] ; un job ou une commande CLI peut le préciser pour un traitement.
 
 ## Encodage vidéo et audio
 
@@ -34,7 +34,7 @@ Réencodez pour réduire le poids, changer de codec ou modifier l’image.
 1. Préparez les pistes dans **Conteneur**.
 2. Dans **Encodage**, choisissez un codec et un objectif de qualité, de débit ou de taille.
 3. Réglez dimensions, profondeur, filtres et métadonnées HDR.
-4. Si nécessaire, activez la reconstruction [[Merge FEL|Plugin-Merge-FEL]] ou l’[[interpolation MVO-RIFE|Plugin-MVO-RIFE]].
+4. Si nécessaire, activez la reconstruction [[Merge FEL|Plugin-Merge-FEL]], le [[débruitage MVO-R2|Debruitage-MVO-R2]] ou l’[[interpolation MVO-RIFE|Plugin-MVO-RIFE]].
 5. Vérifiez l’aperçu et testez un extrait avant un traitement long.
 
 La reconstruction FEL précède les filtres et l’interpolation. Conserver le RPU Dolby Vision est un choix distinct. La taille cible porte sur le fichier complet en **Mio**, audio et conteneur compris ; les postes estimés ou inconnus sont signalés. Voir [[Encodage vidéo et HDR|Encodage-video-et-HDR]].
@@ -63,10 +63,10 @@ Le panneau **Fusion DoVi / HDR10+** transfère les métadonnées d’une éditio
 
 1. Choisissez **Film 1**, qui fournit l’image et les pistes à conserver.
 2. Choisissez **Film 2**, qui fournit les métadonnées Dolby Vision, HDR10+ ou les deux.
-3. Vérifiez que les éditions sont alignées image par image et choisissez les métadonnées à injecter.
+3. Choisissez le mode d’alignement (**Automatique** par défaut) et les métadonnées à injecter.
 4. Indiquez la sortie, lancez la fusion et contrôlez sa lecture.
 
-Par défaut, les nombres d’images doivent correspondre. Une option explicite permet de retirer au plus quatre trames de métadonnées excédentaires en fin de flux ; une source de métadonnées plus courte est refusée. Des comptages égaux ne prouvent pas l’alignement du montage. Cette fusion ne reconstruit pas l’apport FEL dans les pixels : voir [[Merge FEL|Plugin-Merge-FEL]] pour cet objectif.
+En mode **Automatique**, Muxiveo retrouve sur l’image la correspondance entre les deux éditions (images en plus ou en moins, cadrage IMAX ou format large) et vérifie chaque plan ; les images propres à Film 1 reçoivent les métadonnées voisines, les écarts locaux sont signalés au journal et seule une non-correspondance globale est refusée. En mode **Strict**, les nombres d’images doivent correspondre ; une option explicite permet de retirer au plus quatre trames de métadonnées excédentaires en fin de flux, une source de métadonnées plus courte est refusée, et des comptages égaux ne prouvent pas l’alignement du montage. Cette fusion ne reconstruit pas l’apport FEL dans les pixels : voir [[Merge FEL|Plugin-Merge-FEL]] pour cet objectif.
 
 ## Protection des fichiers
 

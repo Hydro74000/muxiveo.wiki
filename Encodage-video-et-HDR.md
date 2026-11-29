@@ -37,13 +37,28 @@ Les préréglages sont filtrés selon l’encodeur réellement disponible. NVENC
 
 Les paramètres avancés sont mémorisés par codec. Ils peuvent prendre le dessus sur les réglages de l’onglet Vidéo ; l’interface signale cette priorité et les options incompatibles retirées. Consultez l’aperçu avant de lancer un traitement personnalisé.
 
+Pour **x265**, les paramètres avancés proposent notamment la taille des groupes de quantification (`qg-size`), le filtre de déblocage (`deblock`), la compression de la courbe de quantification (`qcomp`), les décalages de chroma (`cbqpoffs` / `crqpoffs`), les images intra dans les B (`b-intra`) et la profondeur d’anticipation (`rc-lookahead`). Une valeur saisie à la main hors des bornes d’un contrôle est conservée telle quelle.
+
+x265 occupe toujours tous les cœurs du processeur. Le réglage **Images en parallèle x265 (frame-threads)**, dans **Paramètres → FFmpeg**, fixe le nombre d’images encodées en même temps (automatique par défaut). Pour limiter le nombre de cœurs utilisés, ajoutez `pools=N` aux paramètres avancés de la piste.
+
 ## Profondeur, dimensions et filtres
 
 Choisissez **Auto**, **8 bits** ou **10 bits** selon la source et le codec. Les possibilités restent limitées par l’encodeur ; une cible H.264 peut imposer 8 bits.
 
-Le recadrage automatique détecte les bandes noires ; contrôlez les dimensions retenues avant validation. Le redimensionnement et le désentrelacement modifient également l’image. Le débruitage **NLMeans** peut utiliser Vulkan lorsque le filtre et la carte le permettent ; un repli CPU est signalé. Les badges et l’aperçu indiquent le moteur réellement utilisé, y compris pour NVEncC.
+Le recadrage automatique détecte les bandes noires ; contrôlez les dimensions retenues avant validation. Le redimensionnement et le désentrelacement modifient également l’image. Les badges et l’aperçu indiquent le moteur réellement utilisé, y compris pour NVEncC.
 
-L’[[interpolation MVO-RIFE|Plugin-MVO-RIFE]] augmente la cadence. Le mode Fast, le TTA et le cache GPU sont détaillés dans sa page.
+### Débruitage
+
+Le filtre **Débruitage** de la carte Filtres propose deux débruiteurs :
+
+- **MVO-R2** (par défaut) : débruiteur appris du moteur vidéo MVO. Il s’appuie sur les images voisines pour retirer le grain et le bruit en gardant le détail, avec un dosage automatique plan par plan. Il demande un GPU et l’extension moteur vidéo MVO. Voir [[Débruitage MVO-R2|Debruitage-MVO-R2]].
+- **NLMeans** : filtre classique image par image, toujours disponible, à intensité fixe. Il peut utiliser Vulkan lorsque le filtre et la carte le permettent ; sinon le calcul se fait sur le processeur, limité à 8 bits (un avertissement le signale sur une source 10 bits).
+
+Si le moteur vidéo MVO n’est pas installé, NLMeans est sélectionné. Le badge de la piste indique le débruiteur retenu et son niveau.
+
+### Interpolation
+
+L’[[interpolation MVO-RIFE|Plugin-MVO-RIFE]] augmente la cadence. Le mode Fast, le TTA et le cache GPU sont détaillés dans sa page. Avec MVO-R2, le débruitage est appliqué avant l’interpolation, dans le même passage.
 
 ## Conserver ou transformer le HDR
 
@@ -56,8 +71,18 @@ L’[[interpolation MVO-RIFE|Plugin-MVO-RIFE]] augmente la cadence. Le mode Fast
 | Dolby Vision Profil 7 réencodé | RPU de sortie normalisé en P8.1 ; reconstruction FEL facultative avant encodage avec [Merge FEL](Plugin-Merge-FEL) |
 | Dolby Vision P8.2 / P8.4 | Respect des contraintes de profil ; la normalisation incompatible est refusée |
 | Dolby Vision / HDR10+ conservé après réencodage | Extraction, ajustement et réinjection des métadonnées compatibles |
+| HDR10+ généré depuis le Dolby Vision | Statistiques de l’image, une scène par plan Dolby Vision, injectées à l’encodage ou dans la copie |
 
 Désactiver Dolby Vision ou HDR10+ ne fait pas, à lui seul, de tone mapping. Pour une sortie SDR, utilisez le réglage prévu à cet effet. Les métadonnées dynamiques sont liées aux images : Muxiveo contrôle les nombres d’images et adapte les métadonnées lors d’une interpolation.
+
+### Générer le HDR10+ depuis le Dolby Vision
+
+Pour les téléviseurs sans Dolby Vision (Samsung…), cochez **Générer les métadonnées HDR10+ depuis le Dolby Vision**. L’option est proposée pour toute source Dolby Vision à image de base PQ, avec tous les codecs qui portent le HDR10+ (x265, NVENC, QSV, VAAPI, AMF, NVEncC HEVC et AV1) et en **Copy** : le flux est alors patché sans réencodage, RPU et couche d’amélioration intacts. Elle remplace le HDR10+ de la source (exclusive avec la copie HDR10+).
+
+- **Valeurs** : l’extension **mvo-fel** mesure chaque image (MaxScl, moyenne, distribution, profil A), une scène par plan Dolby Vision ; une mesure complète déjà faite dans [[HDR Studio|HDR-Studio]] est reprise. Avec l’intégration FEL, c’est l’image reconstruite qui est mesurée.
+- **Sans extension, ou source P5** : estimation depuis le L1 du RPU, signalée comme approximative.
+- **Pics isolés** : quelques pixels très au-dessus du reste de l’image (au-delà de 2 × le 99,98 % et de 1000 nits) ne fixent plus le pic du plan, pour que la TV ne tasse pas ses hautes lumières.
+- Compatible avec les filtres, MVO-R2, MVO-RIFE (métadonnées étendues à la cadence produite) ; le nombre d’images est contrôlé avant l’injection. En copie, un flux HEVC brut (sans conteneur) doit d’abord être remuxé en MKV. Avec NVEncC, les filtres passant par FFmpeg (deblock, chroma_smooth, recadrage ou redimensionnement en %) sont refusés hors intégration FEL, comme pour la copie HDR10+ : choisissez un encodeur FFmpeg (x265, NVENC…).
 
 ### Intégrer la couche FEL
 
@@ -78,7 +103,7 @@ Avec **HEVC NVENC**, le plein cadre UHD 2160 lignes peut être codé sur 2176 li
 
 ### Fusionner le HDR de deux éditions
 
-Le panneau **Fusion DoVi / HDR10+** injecte les métadonnées d’un second film dans la vidéo cible. Les deux éditions doivent être alignées image par image. Consultez [[Interface et usage|Interface-et-usage#fusion-dovi--hdr10]] et [[Workflows]] pour les contrôles et la conservation des pistes du film cible.
+Le panneau **Fusion DoVi / HDR10+** injecte les métadonnées d’un second film dans la vidéo cible. En mode Automatique (par défaut), les deux éditions sont alignées sur l’image (images en plus ou en moins, cadrage différent) ; le mode Strict exige des éditions déjà alignées image par image. Consultez [[Interface et usage|Interface-et-usage#fusion-dovi--hdr10]] et [[Workflows]] pour les contrôles et la conservation des pistes du film cible.
 
 ## Inspecter ou corriger sans réencoder
 
@@ -89,3 +114,12 @@ Le panneau **Fusion DoVi / HDR10+** injecte les métadonnées d’un second film
 Avant le lancement, vérifiez pistes actives, codec, profondeur, dimensions, cadence et options HDR dans l’aperçu. Après traitement, inspectez le fichier et testez quelques scènes sur votre lecteur, notamment les passages sombres, les bandes noires et les changements de scène. La compatibilité HDR dépend aussi du matériel de lecture.
 
 Les sorties sont préparées dans un fichier candidat et validées avant publication. Voir [[Protection des fichiers|Workflows#protection-des-fichiers]].
+
+## Si un encodage échoue
+
+Lorsqu’un encodage lancé depuis l’interface échoue après avoir produit des fichiers intermédiaires, une fenêtre l’indique avec une case **Conserver les fichiers temporaires (récupération, analyse)**, décochée par défaut :
+
+- **case décochée** : le dossier de travail est supprimé en arrière-plan ;
+- **case cochée** : le dossier est gardé pour examiner les fichiers ou les journaux. Au prochain démarrage, la fenêtre « Répertoire de travail non nettoyé » propose de le supprimer (**Nettoyer**) ou de le garder (**Conserver**).
+
+Le fichier de sortie inachevé n’est jamais publié. En ligne de commande, l’option `--keep-failed-work-dir` a le même effet.

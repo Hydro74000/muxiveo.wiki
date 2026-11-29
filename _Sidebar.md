@@ -15,6 +15,7 @@
   - [Comparer deux éditions](HDR-Studio#comparer-deux-éditions)
   - [Corriger les métadonnées](HDR-Studio#écrire-une-copie-corrigée)
 - [[Plugins et extensions|Plugins]]
+  - [[Débruitage MVO-R2|Debruitage-MVO-R2]]
   - [[Interpolation MVO-RIFE|Plugin-MVO-RIFE]]
   - [[Accélération NVIDIA TensorRT|Plugin-TensorRT]]
   - [[Modèles RIFE|Plugin-Modeles-RIFE]]
@@ -31,6 +32,7 @@
   - [Tableau de bord](Interface-et-usage#tableau-de-bord)
   - [Conteneur & Encodage](Interface-et-usage#conteneur--encodage)
   - [Fusion DoVi / HDR10+](Interface-et-usage#fusion-dovi--hdr10)
+  - [Extraire une piste](Interface-et-usage#extraire-une-piste-une-couche-ou-une-pièce-jointe)
   - [Paramètres](Interface-et-usage#paramètres)
 - [[Profils|Profils]]
   - [[Vue d'ensemble|Profils]]

@@ -38,7 +38,7 @@ Le workflow unifié permet de :
 - créer des variantes audio indépendantes depuis l'onglet Encodage, sans modifier la piste d'origine
 - réordonner ou supprimer ces variantes sans perdre leur lien avec le workflow
 - visualiser dans le panel remux le codec et le bitrate cibles lorsqu'une piste audio sera réencodée
-- extraire une piste de sous-titre depuis le menu contextuel du tableau des pistes
+- extraire une piste par clic droit dans le tableau des pistes (voir [Extraire une piste](#extraire-une-piste-une-couche-ou-une-pièce-jointe))
 - synchroniser automatiquement une piste audio multi-source par analyse du contenu audio, avec choix d'une piste de référence et application directe du décalage calculé
 - définir le titre du conteneur, les balises globales, les chapitres et les pièces jointes
 - ouvrir une fenêtre de recherche **TMDB** depuis le panneau balises pour rechercher film/série (préremplissage auto depuis titre/nom de fichier)
@@ -78,13 +78,14 @@ Synchronisation audio automatisée en multi-source :
 
 Cette synchronisation audio est un outil utilisateur pour **calculer le bon décalage entre sources**. Elle complète la synchronisation timeline interne du backend `ffmpeg`, qui intervient plus tard pendant l'exécution pour sécuriser le muxage multi-source et les offsets déjà définis.
 
-Backend remux Matroska natif (sélectionné en `auto` si le plan le permet) :
+Backend remux Matroska natif (sélectionné par `auto`, le défaut, si le plan le permet) :
 
 - écrit exclusivement des sorties `.mkv` multi-pistes avec ordre, timecodes et payloads conservés ;
 - conserve les propriétés imbriquées des pistes, le lacing, les BlockGroups, HDR10/HDR10+/Dolby Vision, chapitres, tags ciblés et pièces jointes lorsque le plan les sélectionne ;
 - produit des UIDs stables et écrit d'abord `sortie.mkv.partial`, validé par le lecteur interne et `ffprobe`, avant renommage atomique ;
 - ne dépend d'aucun muxeur Matroska externe ;
-- canonicalise les conteneurs non Matroska en MKV temporaire par copie de flux avec FFmpeg ;
+- écrit les paquets dans l'ordre de leurs horodatages, quelle que soit la disposition des sources (audio et sous-titres d'une autre source, sous-titres rangés hors de l'ordre d'affichage) ;
+- lit les pistes MP4 / MOV en flux, sans fichier intermédiaire ; canonicalise les autres conteneurs non Matroska (TS, M2TS…) en MKV temporaire par copie de flux avec FFmpeg ;
 - en mode `auto`, replie sur FFmpeg lorsque le diagnostic natif annonce une fonction non transposable ; `native` interdit ce repli.
 
 Backend remux `ffmpeg` (forçable avec `mux_backend: "ffmpeg"`) :
@@ -125,7 +126,20 @@ Ergonomie du panneau :
 - covers TMDB cliquables dans les résultats de recherche (aperçu grand format avant validation)
 
 
-Pour choisir la qualité, la taille cible, les filtres ou le traitement HDR, consultez [[Encodage vidéo et HDR|Encodage-video-et-HDR]]. L’interpolation dispose de son propre chapitre : [[Plugin MVO-RIFE|Plugin-MVO-RIFE]].
+Pour choisir la qualité, la taille cible, les filtres ou le traitement HDR, consultez [[Encodage vidéo et HDR|Encodage-video-et-HDR]]. Le débruitage et l’interpolation disposent de leurs propres chapitres : [[Débruitage MVO-R2|Debruitage-MVO-R2]] et [[Plugin MVO-RIFE|Plugin-MVO-RIFE]].
+
+### Extraire une piste, une couche ou une pièce jointe
+
+Le clic droit dans le panneau Conteneur permet d’enregistrer un élément de la source dans un fichier séparé, sans réencodage :
+
+| Élément | Menu | Résultat |
+|---|---|---|
+| Piste audio ou de sous-titres | **Extraire…** | Flux d’origine (TrueHD, E-AC-3, DTS, FLAC, AAC, SRT, PGS…) ou fichier Matroska au choix |
+| Piste vidéo | **Extraire** → **Flux vidéo…** | Flux HEVC ou H.264 brut, ou fichier Matroska |
+| Piste vidéo Dolby Vision ou HDR10+ | **Extraire** → couche proposée | RPU Dolby Vision, métadonnées HDR10+ (JSON) et, pour un Dolby Vision profil 7, couche de base et couche d’amélioration (FEL / MEL) |
+| Pièce jointe (police, jaquette…) | **Extraire…** dans la liste des pièces jointes | Le fichier d’origine |
+
+Le sous-menu ne propose que les couches présentes dans la piste. Les sous-titres VobSub sont enregistrés en Matroska (`.mks`). Le fichier n’apparaît qu’une fois l’extraction terminée : une annulation ou une erreur ne laisse pas de fichier incomplet. En ligne de commande : `extract`, voir [[Encodage et extraction en CLI|CLI-Encodage]].
 
 ## Sous-titres embarqués EIA-608/708
 
@@ -466,46 +480,80 @@ Utilisez un exact job quand la structure des sources est stable. Utilisez un pro
 
 Ce panneau prend :
 
-- **Film 1** : la vidéo cible à enrichir (`.mkv` ou `.hevc`)
-- **Film 2** : la source HDR contenant Dolby Vision et/ou HDR10+ (`.mkv` ou `.hevc`)
+- **Film 1** : la vidéo cible (`.mkv`, `.mp4`, `.ts`, `.hevc`…) — son image, son audio et ses sous-titres font la sortie
+- **Film 2** : la source des métadonnées **Dolby Vision** et/ou **HDR10+** (`.mkv`, `.mp4`, `.hevc`…)
 
-Règles importantes :
+Les deux films doivent être en **HEVC** et représenter la même œuvre. Ils peuvent venir d'éditions différentes :
+WEB IMAX et Blu-ray en format large, logos ou plans en plus d'un côté, autre définition.
 
-- Film 1 et Film 2 doivent contenir de la **vidéo HEVC**
-- Film 2 doit contenir **Dolby Vision** et/ou **HDR10+**
-- les métadonnées de Film 2 doivent avoir **exactement** le nombre de trames de Film 1 ; en option, un
-  surplus de 4 trames au plus est retiré **en fin de flux** (Film 2 plus long). Des métadonnées plus courtes
-  sont toujours refusées
-- le remux final conserve l'audio et les sous-titres de Film 1
+### Alignement
 
-FFmpeg prépare les flux (extraction HEVC en Annex B, conversions) ; l'assemblage final est écrit par le
-**muxer Matroska natif** de Muxiveo, puis relu et validé avant de remplacer la sortie.
+| Mode | Effet |
+|------|-------|
+| **Automatique** (recommandé, par défaut) | Muxiveo compare l'image des deux films et retrouve, image par image, celle de Film 2 que montre chaque image de Film 1 : images en plus ou en moins au début, à la fin ou au milieu (logos, plans coupés ou ajoutés), cadrage différent (IMAX ou format large, pillarbox, autre définition). Chaque plan est vérifié sur l'image avant l'injection ; seule une non-correspondance globale est refusée. |
+| **Strict** | Les deux films doivent avoir exactement le même nombre d'images ; aucune vérification de l'alignement. |
 
-Profils Dolby Vision proposés :
+En mode Automatique :
+
+- **zone active (L5)** recalculée plan par plan d'après le cadrage de Film 1 : une ligne visible de Film 1 n'est jamais couverte (le L5 de Film 2 est gardé s'il concorde) ;
+- **L6** aligné sur le HDR10 statique écrit dans la sortie (Master Display, MaxCLL / MaxFALL de Film 1, sinon de Film 2) ;
+- **chapitres de Film 2** recalés sur Film 1 quand Film 1 n'en a pas, avec leurs drapeaux (chapitre masqué ou inactif, édition masquée ou par défaut) ; un chapitre qui tombe dans une plage retirée est supprimé ; plusieurs éditions, une édition ordonnée, des chapitres liés à un autre segment ou ciblant des pistes : chapitres non importés, avec un avertissement ;
+- **aucun trou dans les métadonnées** : les images de Film 1 absentes de Film 2 (passage ajouté) reçoivent les métadonnées de l'image voisine, avec un avertissement par plage dans le journal (sauf images noires dans les deux films) ;
+- **trous dans Film 2** : seules les dernières images sans RPU sont complétées (RPU de l'image précédente) ; tout autre manque de RPU ou de HDR10+ est refusé ;
+- Film 1 est lu entièrement pendant l'extraction (décodage NVIDIA si disponible) ; Film 2 est lu par fenêtres, entièrement s'il s'agit d'un flux HEVC brut ou si la case **« Vérifier Film 2 image par image »** est cochée (plus lent : tous les plans vérifiés au lieu d'un par minute, écarts de quelques images recherchés image par image) ;
+- chaque plan vérifié est comparé à Film 2 au décalage retenu, sur son propre cadrage s'il est cadré autrement dans les deux films (extraction 2.39 calée plus haut, plus bas ou zoomée dans l'image IMAX) ;
+- un plan non concordant (version propre à un master, fondu, image très sombre) reçoit les métadonnées selon le décalage de son passage et le journal le signale ; un plan qui concorde mieux à quelques images près déclenche la lecture complète de Film 2 ;
+- l'injection est refusée seulement si la correspondance ne peut pas être établie (coupes sans correspondance, cadrages incompatibles) ou si moins de 90 % de la durée des plans vérifiés concorde (en lecture par fenêtres, Film 2 est d'abord lu entièrement et tous les plans vérifiés) ; le journal en donne la raison.
+
+**Film 2 illisible.** Si l'image de Film 2 ne peut pas être lue (table d'images ou décodage en échec), le traitement
+s'arrête avec la cause, même pour un Film 1 SDR (jamais de repli silencieux vers le HDR10 seul). Quand les
+métadonnées de Film 2 contiennent des coupes exploitables, une fenêtre propose **« Forcer l'alignement sur les
+métadonnées »** : l'alignement repose alors sur ces seules coupes, sans vérification sur l'image (le journal et le
+bilan de l'étape le signalent), le L5 est calculé d'après Film 1, les chapitres de Film 2 ne sont pas importés et la
+case « Vérifier Film 2 image par image » est sans objet. Ce choix vaut pour ce lancement seulement ; la sortie reste
+contrôlée (comptage des métadonnées, relecture du flux final).
+
+### Profils Dolby Vision
 
 | Profil | Effet |
 |--------|-------|
-| **Profile 8.1** | normalise l'injection en profil 8.1, recommandé pour les remux UHD |
+| **Profile 8.1** | normalise l'injection en profil 8.1, recommandé pour les remux UHD (P7 et P5 convertis) |
 | **Mode 0** | conserve le profil source sans réécriture |
+| **Désactivé** | n'injecte que le HDR10+ ; le Dolby Vision déjà présent dans Film 1 est conservé |
 
+Le RPU doit correspondre à l'image de base de Film 1 : P8.1, P7 ou P5 sur un Film 1 **PQ (HDR10)** ; P8.4 sur un
+Film 1 **HLG** (sortie annoncée P8.4). Les autres combinaisons sont refusées, car aucun outil ne convertit les courbes
+de reconstruction d'un RPU P8.4 ou P8.2. Un Film 1 **Dolby Vision P5** (couleurs IPT) doit d'abord être converti en
+HDR10 dans le panneau **Encodage**. Un Film 1 **SDR** est converti en HDR10 à l'aide du HDR10 statique de Film 2.
 
-Les deux sources doivent représenter le même montage, avec les mêmes images au même instant. Des nombres d’images identiques ne prouvent pas leur alignement. En injectant uniquement HDR10+, Muxiveo conserve le Dolby Vision déjà présent dans Film 1. Pour intégrer l’apport FEL dans les pixels avant un réencodage, utilisez l’extension [[Merge FEL|Plugin-Merge-FEL]].
+FFmpeg prépare les flux (extraction HEVC en Annex B, conversions) ; l'assemblage final est écrit par le
+**muxer Matroska natif** de Muxiveo, puis relu et validé avant de remplacer la sortie. L'audio et les sous-titres de
+Film 1 sont conservés. Pour intégrer l’apport FEL dans les pixels avant un réencodage, utilisez l’extension
+[[Merge FEL|Plugin-Merge-FEL]].
 
 ## Paramètres
 
 ![Paramètres et configuration](assets/img/Muxiveo-fr-settings.png)
 
-Le panneau **Paramètres** est un éditeur complet de `config.ini` intégré à l'interface. Il regroupe :
+Le panneau **Paramètres** modifie la configuration de Muxiveo (`config.ini`) depuis l'interface. Il compte un onglet par thème :
 
-- **Interface** : thème (`dark` / `light`), langue, nombre maximal de lignes de log, panneau affiché au démarrage
-- **Chemins** : dossier de travail, dossier de sortie, dossier app data
-- **Matroska** : choix du multiplexage Auto, Natif ou FFmpeg
-- **Outils externes** : chemins explicites pour chaque outil (`ffmpeg`, `ffprobe`, `mediainfo`, `dovi_tool`, `hdr10plus_tool`, etc.)
-- **Encodage** : réserve de RAM libre et nombre d'encodages vidéo en parallèle (pipeline multi-pistes) ; profil et compatibilité Dolby Vision se règlent sur la piste vidéo
-- **Logs** : niveau de verbosite, journal fichier, rotation et capture des sorties outils dans les options
-- **Métadonnées** : auth TMDB via clé API v3 (`tmdb_api_key`) ou token Bearer v4 (`tmdb_bearer_token`), génération optionnelle de `.nfo` (`generate_nfo`)
+| Onglet | Contenu |
+|---|---|
+| **Chemins** | dossier de travail, dossier de sortie, suffixe de groupe (Release Group) du nom de sortie |
+| **Outils externes** | chemins explicites des outils (`ffmpeg`, `ffprobe`, `mediainfo`, `dovi_tool`, `hdr10plus_tool`, NVEncC, moteur vidéo MVO) ; vides = détection automatique |
+| **FFmpeg** | nombre de threads FFmpeg, images encodées en parallèle par x265 (frame-threads) |
+| **Encodage** | réserve de RAM libre et nombre d'encodages vidéo en parallèle |
+| **Muxage Matroska** | assembleur final (FFmpeg, Natif ou Auto), statistiques de pistes |
+| **Synchronisation** | réécriture physique des décalages, vérification rapide, conversion PAL ↔ Cinéma |
+| **Interface** | langue, thème, échelle, panneau et menu au démarrage, journal, journal fichier, mises à jour |
+| **Encodage audio** | débit par canal en AAC et E-AC-3 |
+| **Métadonnées** | clé API ou token TMDB, génération du fichier `.nfo` |
 
-Les changements sont appliqués section par section ou en une seule fois via le bouton **Sauvegarder toute la configuration**. Un rechargement depuis `config.ini` est possible sans redémarrer l'application.
+Chaque champ est accompagné de sa description. **Enregistrer** écrit les onglets modifiés ; **Recharger depuis config.ini** relit le fichier sans redémarrer ; **Relancer le setup** vérifie à nouveau les dépendances et les outils.
+
+Si vous changez d'onglet, de page ou fermez Muxiveo avec des modifications non enregistrées, une fenêtre propose **Enregistrer**, **Ignorer** ou **Annuler**. Un réglage modifié pendant un traitement s'applique à la fin de celui-ci.
+
+Le profil Dolby Vision se règle sur la piste vidéo dans **Encodage**, et le pic de l'écran simulé dans l'onglet **Luminance** de [[HDR Studio|HDR-Studio]]. Le détail des clés est décrit dans [[Configuration]].
 
 ## Studio d'Hybridation
 

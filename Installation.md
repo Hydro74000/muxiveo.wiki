@@ -11,13 +11,14 @@
 Depuis les releases, récupérer le binaire associé à votre OS.
 
 AppImage Linux : un gestionnaire type Gear Lever est recommandé pour maintenir les applications à jour. 
-L’AppImage AllInc embarque les dépendances et l’interpolation MVO-RIFE. Les noms précis des fichiers et les fonctions disponibles dépendent de la release choisie.
+L’AppImage AllInc embarque les dépendances et le moteur vidéo MVO (débruitage MVO-R2, interpolation MVO-RIFE). Les noms précis des fichiers et les fonctions disponibles dépendent de la release choisie.
 
 | Cible | Binaire | 
 |-------|----------|
 | AppImage Linux | `Muxiveo-x86_64_allinc-<version>.AppImage` + `Muxiveo-x86_64_allinc-<version>.AppImage.zsync` |
+| AppImage Linux sans NVEncC | `Muxiveo-x86_64_allinc_novidia-<version>.AppImage` + `.zsync` |
 | Package macOS natif | `Muxiveo-<version>.dmg` |
-| Installateur Windows | `Muxiveo-Setup-<version>.exe` ou `Muxiveo-Setup-AllInc-<version>.exe` |
+| Installateur Windows | `Muxiveo-Setup-<version>.exe`, `Muxiveo-Setup-AllInc-<version>.exe` ou `Muxiveo-Setup-AllInc_NoVidia-<version>.exe` |
 | Release Homebrew Linux/macOS (preview)| `brew tap Hydro74000/muxiveo && brew install Muxiveo` |
 
 
@@ -25,7 +26,9 @@ L’AppImage AllInc embarque les dépendances et l’interpolation MVO-RIFE. Les
 
 Sous Windows, choisissez le paquet **standard** si vous préférez installer ou retrouver les outils au premier lancement, ou **AllInc** pour les outils embarqués. Une archive **portable tout inclus** est également proposée ; les réglages et extensions restent dans le dossier utilisateur. L’exécutable **Muxiveo-cli.exe** fournit une vraie console pour les scripts.
 
-Les paquets tout inclus embarquent MVO-RIFE. TensorRT s’installe séparément depuis **Extensions**, sur les machines compatibles et après acceptation de la licence NVIDIA. Voir [[Plugins]]. Les extensions installées dans le dossier utilisateur prennent le dessus sur la version embarquée.
+Les variantes **AllInc NoVidia** (AppImage `_allinc_novidia`, installateur `AllInc_NoVidia`) sont identiques sans NVEncC : au premier lancement, si un GPU NVIDIA est détecté, NVEncC est installé (paquet système apt/dnf avec mot de passe administrateur, sinon dans le dossier utilisateur, notamment sur les distributions immuables ; sous Windows dans `%LOCALAPPDATA%\Muxiveo\tools\nvencc`). Il peut aussi être installé, mis à jour ou supprimé depuis **Extensions** (carte « NVEncC », voir [NVEncC](Plugins#nvencc)). L'archive portable reste la variante complète, NVEncC compris.
+
+Les paquets tout inclus embarquent le moteur vidéo MVO. TensorRT s’installe séparément depuis **Extensions**, sur les machines compatibles et après acceptation de la licence NVIDIA. Voir [[Plugins]]. Les extensions installées dans le dossier utilisateur prennent le dessus sur la version embarquée.
 
 Choisissez Stable ou Unstable selon votre besoin ; voir [[Mises à jour|Mises-a-jour]].
 
@@ -65,8 +68,6 @@ Options utiles du script :
 | `--no-github` | n'installe pas `dovi_tool` ni `hdr10plus_tool` |
 | `--prefix PATH` | change le dossier d'installation des binaires GitHub |
 | `--force` | relance les installations et régénère les chemins Windows dans `config.ini` |
-
-`eac3to` est optionnel et non installable automatiquement. Il reste utile sous Windows pour certains traitements audio avancés.
 
 ## Lancer l'application
 

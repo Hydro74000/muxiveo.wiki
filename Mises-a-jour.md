@@ -1,6 +1,6 @@
 # Mises à jour de Muxiveo
 
-Muxiveo peut rechercher une nouvelle version au démarrage et afficher une notification dans le menu latéral. Ce contrôle peut être désactivé dans **Paramètres → Interface** ; il est limité à une vérification par 24 heures au démarrage.
+Muxiveo peut rechercher une nouvelle version au démarrage et afficher une notification dans le menu latéral. Ce contrôle peut être désactivé dans **Paramètres → Interface** ; il a lieu à chaque démarrage de l'interface.
 
 ## Choisir son canal
 

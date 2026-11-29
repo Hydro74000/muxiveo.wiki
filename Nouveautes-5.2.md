@@ -1,38 +1,86 @@
 # Nouveautés de Muxiveo v5.2.0
 
-Muxiveo v5.2.0 apporte le débruitage MVO-R2, de nouveaux réglages x265 et une CLI à parité avec l'interface (encodage, extraction, HDR Studio, synchro en chaîne, Hybrid Studio, profils, administration, mises à jour), pilotable en JSON par la couche de service. Pages CLI : [[CLI headless|CLI-headless]], [[Encodage et extraction|CLI-Encodage]], [[HDR en CLI|CLI-HDR]], [[API et automatisation|CLI-API-et-automatisation]].
+Muxiveo v5.2.0 apporte un nouveau débruiteur, MVO-R2, l’alignement automatique de la Fusion DoVi / HDR10+, l’extraction de pistes et de couches Dolby Vision depuis le panneau Conteneur, des Paramètres réorganisés et une ligne de commande qui couvre désormais toutes les fonctions de l’interface.
 
-## Nouveautés
+---
 
-* **Débruitage MVO-R2 (moteur vidéo MVO 1.15.0).** Nouveau débruiteur appris, proposé par défaut dans le filtre « Débruitage » du panneau Encodage (NLMeans reste disponible au choix). Chaque image est débruitée à partir d'une fenêtre de 5 images recalées par le flux optique du réseau : le grain et le bruit sont retirés, le détail confirmé par les images voisines est gardé.
-  * **Niveaux** : *Auto* (dosage décidé plan par plan d'après le grain mesuré : une source propre est à peine touchée), *Léger*, *Moyen*, *Fort*. Contenu animé (genre « Animation » de la fiche TMDB, ou réglage manuel) : l'Auto retire un cran de plus.
-  * **Compensation de netteté** (liste « Netteté », active par défaut) : rend une partie du détail fin que le débruitage a retiré, seulement là où il est stable d'une image à l'autre — jamais le grain, jamais plus que ce qui a été retiré.
-  * **Mode Auto (par défaut)** : mode rapide au-delà de 2560 px de large — en UHD, il garde le même détail que le mode normal pour environ un tiers de temps en moins — et mode normal en dessous. Mode rapide : flux optique calculé au quart de la définition.
-  * **HDR** : traitement en 10 bits ; MaxCLL / MaxFALL de la source conservés quand le débruitage ne les change pas de façon visible, sinon mesurés sur l'image débruitée ; Dolby Vision et HDR10+ copiés puis contrôlés image par image ; compatible avec l'intégration de la couche Dolby Vision FEL.
-  * **Débruitage puis interpolation** dans le même passage quand MVO-RIFE est aussi actif.
-  * **NVIDIA TensorRT** : débruitage accéléré avec l'extension `mvo-rife-trt` 1.3.0 (repli Vulkan automatique).
-  * MVO-R2 est un traitement exigeant : en 4K, c'est lui qui fixe la vitesse de la chaîne d'encodage.
-* **Extension « Moteur vidéo MVO (débruitage, interpolation) ».** L'extension `mvo-rife` porte désormais les deux traitements ; la page Extensions la présente sous ce nom.
-* **x265 : réglage *frame-threads*** (nombre d'images encodées en parallèle, automatique par défaut). Le nombre de fils FFmpeg n'est plus appliqué à libx265, qui occupe toujours tous les cœurs (limite par `pools=N` dans les paramètres de la piste).
-* **x265 : nouveaux paramètres avancés** : `qg-size`, `deblock`, `qcomp`, `cbqpoffs` / `crqpoffs`, `b-intra`, `rc-lookahead` ; les options désactivées (`no-…`) et les valeurs hors des bornes des contrôles sont relues et conservées.
-* **Échec d'encodage avec fichiers temporaires.** Quand un encodage lancé depuis l'interface échoue après avoir produit des fichiers, une fenêtre propose de conserver le dossier de travail pour examen ; sinon il est supprimé en arrière-plan.
-* **CLI : couche de service et commande `call`.** Toutes les fonctions du CLI sont des opérations (56) au contrat stable, préparant un futur service : `operations` liste le catalogue, `schema --version api` le publie en JSON, `call <opération> --request fichier.json` (ou `-` pour stdin) exécute une requête JSON stricte (erreurs détaillées par champ) et répond en JSON. Nouveau format `--log-format events` : journal, progression et résultat en événements versionnés. Les sorties historiques des commandes sont inchangées. Feuille de parité avec l'interface : `docs/cli/parite-gui.md`.
-* **CLI : Ctrl+C annule proprement un remux ou un lot.** `remux` / `run` / `profile apply` s'arrêtent comme une annulation depuis l'interface : processus arrêtés, fichier partiel et dossier de travail supprimés (code retour 6). Pendant un `batch`, le job en cours est annulé et le lot s'arrête ; les sorties déjà publiées restent et le résumé le signale (`cancelled`, code retour 7). Toutes les commandes du CLI sont désormais des opérations de la couche de service, appelables par `call` (lots : un job enfant par fichier, statut `succeeded` / `partial` / `failed` / `cancelled`). Ctrl+C annule aussi la mesure HDR et le FEL Analyzer de `inspect --hdr`, et arrête `hybrid`.
-* **CLI : encodage complet.** Nouvelle commande `encode` et bloc `encode` des jobs JSON (aussi pour `run`, `batch` et les profils) : codec et mode de débit, préréglage, profondeur, recadrage (dont la détection automatique), redimensionnement, filtres, débruitage MVO-R2, interpolation MVO-RIFE, HDR10 statique (source, saisi ou estimé), copie Dolby Vision / HDR10+, intégration FEL, tone mapping, réencodage audio, presets d'encodage de l'interface. Mêmes règles que le panneau Encodage (réglages par défaut selon la source, politique HDR par codec) ; `validate --json` publie le plan résolu, `--dry-run` les commandes prévues. Nouvelle commande `capabilities` : encodeurs, préréglages, Vulkan, NVOF, TensorRT, moteur vidéo MVO. Aperçus image et vidéo encodés (`encode --preview-image` / `--preview-video`), presets d'encodage de l'interface gérés en CLI (`encode-preset list|show|save|import|export|delete`), dossier de travail d'un encodage en échec conservable (`--keep-failed-work-dir`).
-* **Extraction de pistes, de couches Dolby Vision et de pièces jointes.** Clic droit dans le panneau Conteneur : « Extraire… » sur une piste audio ou de sous-titres, sous-menu « Extraire » sur une piste vidéo (flux vidéo, couche d'amélioration FEL / MEL et couche de base d'un Dolby Vision profil 7, RPU Dolby Vision, métadonnées HDR10+), « Extraire… » sur une pièce jointe embarquée. Flux élémentaire par défaut (HEVC / H.264 en Annex B, TrueHD, E-AC-3, DTS, FLAC, AAC…) ou Matroska au choix. Même extraction en CLI : nouvelle commande `extract` (`--track`, `--layer el|bl|rpu|hdr10plus`, `--attachment`, `--all`, `--format raw|mkv`) et opération `media.extract`. Chaque sortie est écrite dans un fichier `.partial` puis publiée : un échec ou une annulation ne laisse rien derrière.
-* **CLI : HDR Studio complet.** Nouvelle commande `hdr-patch` (opération `hdr.patch`), équivalent de l'onglet Édition : MaxCLL/MaxFALL, écran de mastering, RPU Dolby Vision (L6, L5, L11, écran du RPU, retrait CM v4.0), HDR10+ (retrait, TSDML, profil A, plafond, recalcul depuis la mesure), valeurs proposées (`suggested`), « Garder identiques » et propositions de réalignement d'après la mesure (`--realign`), plan résolu sans écrire (`--dry-run`). `inspect --hdr --hdr-advice` ajoute les recommandations (valeurs proposées, simulation du tone mapping d'une TV avec `--hdr-display-peak` et `--hdr-tv-model`, réalignement), aussi dans le rapport HTML ; `--hdr-fel-moments` écrit les moments les plus marqués du FEL Analyzer en PNG pleine définition (sans FEL, avec FEL, écart).
-* **CLI : synchro en chaîne et Synchro Studio.** Bloc `sources[i].sync` des jobs JSON : une source mesurée face à la piste d'une autre source suit la position de sa référence (références en chaîne composées, boucle refusée), mesure rapide ou approfondie, ou synchro donnée (calibration, décalage) ; `tracks[i].sync` synchronise une piste seule ; `--auto-sync-all` synchronise chaque source face à la première (`--auto-sync` inchangé). Nouvelle commande `calibration show|edit|compose|invert` : coupes, silences, jonctions retirées, décalage du départ ou depuis un segment, méthode de cadence (« auto » tranchée par l'analyse de hauteur), comme le Synchro Studio ; `sync-waveform` publie la forme d'onde d'une piste (données pour un client graphique).
-* **CLI : `hybrid` sur le moteur du Hybrid Studio.** Sources à rôles (`--source master=…`, `donor-audio=…`, `donor-sub=…`, plusieurs donneurs ; `--ref`/`--donor`/`--ref-dir`/`--donor-dir` restent des alias), appariement par épisode, similarité ou ordre (`--matching`) et paires manuelles (`--pair`), recette exportée par le Studio (`--recipe`, nouveaux boutons « Exporter / Importer la recette… ») et langues / synchro en options, plan sans exécution (`--plan`, opération `hybrid.plan`) avec exact-jobs finalisés (`--export-jobs`) et recette effective (`--save-recipe`), préparations en parallèle, encodage de chaque épisode (options d'encodage). **Changement :** la sélection par défaut est celle du Studio (audio du master en anglais, japonais ou VO ; audio et sous-titres français des donneurs) au lieu du retrait des seules pistes du donneur dans la langue de la référence ; une recette ou un profil la remplace.
-* **CLI : TMDB, profils et Blu-ray.** `tmdb search` / `tmdb details` (fiche complète, titre de conteneur, balises MKV), gestion des profils décisionnels de l'interface (`profile list|show|save|delete`, `profile capture` d'après un job, comme « Capturer » du panneau Conteneur), `bluray-titles` (playlists d'un disque avant sélection).
-* **CLI : administration.** `config path|show|get|set|unset|reset` (réglages du panneau Paramètres et des extensions, valeur effective et provenance : config.ini, réglage de l'interface ou défaut ; valeurs validées avant écriture), `workdir list|clean` (comme « Nettoyer » au démarrage : jobs actifs jamais touchés), `nvencc status|install|update|remove` (comme la carte NVEncC de la page Extensions).
-* **CLI : installation des mises à jour.** `version --install --yes` télécharge, vérifie et installe la dernière version du canal (AppImage remplacée aussitôt ; installeur Windows, archive source et application macOS installés à la sortie du CLI), sans relancer l'interface ; compte rendu de la mise à jour précédente affiché.
-* **CLI : aide complète et documentation.** Chaque option et chaque commande décrites (groupes Sources, Sortie, Pistes, Synchro, Encodage, HDR, TMDB, Journal ; valeurs par défaut ; exemples), page d'accueil par familles, commande `help` (`help COMMANDE`, `help --all`, `help --format md`), aide traduite selon la langue de l'interface. Référence générée `docs/cli/reference.md`, guide par tâche `docs/cli/README.md`, API `docs/cli/api.md` (opérations, événements, lots, erreurs), matrice de parité `docs/cli/parite-gui.md`. `operations --describe` indique aussi les événements émis.
+## 🧽 Débruitage MVO-R2
 
-## Correctifs
+- **Nouveau débruiteur par défaut** du filtre « Débruitage » (panneau Encodage) : il s’appuie sur les images voisines pour retirer le grain et le bruit en gardant le détail. NLMeans reste au choix.
+- **Niveau Auto** dosé plan par plan (une source propre est à peine touchée), ou Léger, Moyen, Fort ; réglage Animation.
+- **Compensation de netteté** : rend une partie du détail fin retiré, jamais le grain.
+- **Mode Auto** : calcul allégé en UHD, sans perte de détail visible.
+- **HDR et Dolby Vision** : sortie 10 bits, MaxCLL / MaxFALL conservés ou mesurés sur l’image débruitée, métadonnées dynamiques copiées et contrôlées ; débruitage puis interpolation dans le même passage ; accélération TensorRT sur NVIDIA compatible.
+- L’extension `mvo-rife` s’appelle désormais **Moteur vidéo MVO (débruitage, interpolation)**.
 
-* **Extraction de sous-titres VobSub** : livrée en Matroska (`.mks`), FFmpeg ne sachant pas écrire `.idx` / `.sub` (l'extraction échouait).
-* **Paramètres avancés saisis à la main** : reportés dans le dialogue pour tous les encodeurs (option inconnue conservée ; exclusions NVEncC sans erreur à l'ouverture).
-* **Cadence** : la valeur aberrante `500/21` renvoyée par ffprobe pour certaines sources est interprétée comme 23,976 i/s.
-* **Synchronisation audio** : sélecteur de flux FFmpeg numérique accepté.
-* **TMDB** : jeton d'accès (*bearer*) reconnu lorsqu'il est saisi dans le champ de la clé d'API.
-* **macOS** : bibliothèques Qt collectées par les crochets PyInstaller ; signature du paquet final vérifiée.
+Guide : [[Débruitage MVO-R2|Debruitage-MVO-R2]].
+
+---
+
+## 🎬 Fusion DoVi / HDR10+ : alignement automatique
+
+- **Mode Automatique** (par défaut) : Muxiveo compare l’image des deux films et retrouve la correspondance image par image avant d’injecter le Dolby Vision et le HDR10+ — images en plus ou en moins (logos, plans coupés ou ajoutés), cadrage IMAX ou format large, autre définition, Film 1 en MKV, MP4 ou TS. Chaque plan est vérifié sur l’image ; refus seulement si les deux films ne se correspondent pas globalement (moins de 90 % de la durée des plans vérifiés concordante), tout écart local étant signalé.
+- **Zone active (L5)** recalculée d’après le cadrage de Film 1, **L6** aligné sur le HDR10 de la sortie, **chapitres** de Film 2 recalés sur Film 1.
+- Images ajoutées dans Film 1 comblées par les métadonnées voisines (jamais de trou), signalées ; case **« Vérifier Film 2 image par image »** ; le mode **Strict** garde l’ancien comportement (comptages identiques exigés).
+- **Film 2 illisible** : arrêt avec la cause (jamais de repli silencieux vers le HDR10 seul) ; une fenêtre propose de **forcer l’alignement sur les métadonnées** (coupes seules, non vérifié sur l’image, signalé), pour ce lancement seulement.
+
+Guide : [Fusion DoVi / HDR10+](Interface-et-usage#fusion-dovi--hdr10).
+
+---
+
+## 📦 Conteneur et encodage
+
+- **Muxage Matroska natif par défaut** : le réglage « Backend de muxage » vaut désormais **Auto**, qui choisit l’assembleur natif pour toute sortie `.mkv` possible (FFmpeg reste au choix ; un réglage FFmpeg enregistré par une version précédente passe une fois à Auto). Les paquets sont écrits dans l’ordre de leurs horodatages : l’audio et les sous-titres pris dans une autre source que la vidéo ne sont plus écrits des minutes en avance, les sous-titres qu’un disque UHD range hors de l’ordre d’affichage sont remis en ordre, et les pistes d’une source MP4 / MOV sont copiées sans fichier intermédiaire. Le journal signale une piste encore écrite en retard. Voir [Choisir le muxage Matroska](Workflows#choisir-le-muxage-matroska).
+- **Extraire** par clic droit : piste audio ou de sous-titres, flux vidéo, RPU Dolby Vision, métadonnées HDR10+, couches de base et d’amélioration d’un Dolby Vision profil 7, pièces jointes. Voir [Extraire une piste](Interface-et-usage#extraire-une-piste-une-couche-ou-une-pièce-jointe).
+- **Encodage en échec** : une fenêtre propose de conserver les fichiers temporaires pour examen. Voir [Si un encodage échoue](Encodage-video-et-HDR#si-un-encodage-échoue).
+- **x265** : réglage des images encodées en parallèle (frame-threads) et nouveaux paramètres avancés (`qg-size`, `deblock`, `qcomp`, `cbqpoffs` / `crqpoffs`, `b-intra`, `rc-lookahead`).
+- **HDR10+ généré depuis le Dolby Vision** : nouvelle option du panneau Encodage, à l’encodage comme en copie, valeurs mesurées sur l’image (extension mvo-fel) ou estimées depuis le L1 du RPU. Voir [Générer le HDR10+](Encodage-video-et-HDR#générer-le-hdr10-depuis-le-dolby-vision).
+- **Panneau Encodage plus prévisible** : avec « Appliquer à toutes », les options HDR (HDR10, Dolby Vision, HDR10+, tone mapping) suivent votre choix commun sans écraser celles des autres pistes ; les valeurs HDR10 saisies sont conservées.
+
+---
+
+## 🎙️ Studio d’Hybridation
+
+- **Recette** : **Exporter la recette…** / **Importer la recette…** enregistrent la sélection des pistes et les réglages d’une saison pour les réappliquer. Voir [[Hybridation]].
+
+---
+
+## ⚙️ Paramètres et installation
+
+- **Paramètres en onglets** (un par thème), avec une fenêtre Enregistrer / Ignorer / Annuler si vous quittez avec des modifications non enregistrées. Les options sans effet ont été retirées ; le pic de l’écran simulé se règle dans HDR Studio. Voir [Paramètres](Interface-et-usage#paramètres).
+- **Variante AllInc NoVidia** (AppImage et installateur Windows) : identique à l’AllInc, sans NVEncC, installé au premier lancement si un GPU NVIDIA est détecté. Voir [[Installation]].
+- **NVEncC dans Extensions** : installation, mise à jour et suppression depuis la page Extensions. Voir [NVEncC](Plugins#nvencc).
+
+---
+
+## 💻 Ligne de commande
+
+Toutes les fonctions de l’interface, sauf Fusion DoVi, sont disponibles en ligne de commande :
+
+- **encodage complet** (`encode`), aperçus et presets d’encodage ;
+- **extraction** de pistes, couches Dolby Vision et pièces jointes (`extract`) ;
+- **HDR Studio** : recommandations et correction des métadonnées (`inspect --hdr --hdr-advice`, `hdr-patch`) ;
+- **synchronisation en chaîne** et calibrations du Synchro Studio (`calibration`) ;
+- **hybridation** sur le moteur du Studio, avec ses recettes (`hybrid`) ;
+- **TMDB**, profils, titres Blu-ray, **réglages** (`config`), dossier de travail, NVEncC et **installation des mises à jour** (`version --install`) ;
+- **aide complète et traduite** (`help`).
+
+Pour piloter Muxiveo depuis un script ou un autre logiciel, chaque fonction s’appelle aussi en JSON (`call`) ou via un processus de service (`serve`).
+
+> **Changement pour `hybrid` :** sans recette ni profil, la sélection des pistes est désormais celle du Studio (audio du master en anglais, japonais ou VO ; audio et sous-titres français des donneurs).
+
+Guides : [[CLI headless|CLI-headless]], [[Encodage et extraction|CLI-Encodage]], [[HDR en CLI|CLI-HDR]], [[API et automatisation|CLI-API-et-automatisation]].
+
+---
+
+## 🛠️ Corrections notables
+
+- Fusion DoVi : un RPU qui ne correspond pas à l’image de base de Film 1 (P8.4 sur un Film 1 PQ, Film 1 Dolby Vision P5…) est refusé avec la marche à suivre ; une sortie HLG avec RPU P8.4 est annoncée P8.4.
+- Dolby Vision P8.4 accompagné de HDR10+ reconnu (il était lu comme P8.1).
+- Fusion DoVi : cadence de la sortie lue 24,417 i/s au lieu de 23,976 dans le panneau Conteneur.
+- Encodage depuis le panneau Conteneur avec tous les sous-titres décochés : tous ceux de la source étaient copiés en sortie.
+- Sous-titres VobSub extraits en Matroska (`.mks`) : l’extraction échouait.
+- Paramètres avancés saisis à la main repris dans le dialogue pour tous les encodeurs.
+- Titre ou langue de piste vidés dans Conteneur (ou par un profil) : effacés en sortie au lieu d’être repris de la source, variantes audio comprises.
+- Cadence aberrante `500/21` de certaines sources lue comme 23,976 i/s.
+- Jeton TMDB (*bearer*) reconnu lorsqu’il est saisi dans le champ de la clé d’API.

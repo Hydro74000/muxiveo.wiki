@@ -10,7 +10,12 @@ Muxiveo-cli inspect film.mkv --hdr dynamic                 # + RPU Dolby Vision 
 Muxiveo-cli inspect film.mkv --hdr measure --hdr-fast      # + mesure rapide de l'image (mvo-fel)
 Muxiveo-cli inspect a.mkv b.mkv --hdr dynamic --hdr-compare --hdr-report comparaison.html
 Muxiveo-cli inspect film.mkv --hdr dynamic --hdr-fail-on warn   # contrôle qualité (code 3)
+Muxiveo-cli inspect a.mkv b.mkv --hdr dynamic --hdr-compare --hdr-track 1 --hdr-compare-track 2
 ```
+
+Plusieurs pistes vidéo : chaque fichier est analysé sur sa **première piste vidéo** par défaut. `--hdr-track N` choisit
+celle de A (et de chaque source hors comparaison), `--hdr-compare-track N` celle de B ; `N` est l'index FFprobe de la
+piste, un index absent est refusé.
 
 ## Recommandations et simulation TV
 

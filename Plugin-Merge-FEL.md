@@ -2,7 +2,7 @@
 
 L’extension **Merge FEL** (`mvo-fel`) reconstruit l’apport de la couche d’amélioration **FEL** d’une vidéo Dolby Vision avant les filtres et l’encodage. Elle sert à intégrer cet apport dans l’image de sortie, y compris lorsque le RPU Dolby Vision n’est pas conservé.
 
-Le traitement demande un réencodage vidéo. Il est distinct du panneau **Fusion DoVi / HDR10+**, qui transfère des métadonnées entre deux éditions alignées sans recomprimer l’image.
+Le traitement demande un réencodage vidéo. Il est distinct du panneau **Fusion DoVi / HDR10+**, qui transfère des métadonnées entre deux éditions (alignées automatiquement sur l’image) sans recomprimer l’image.
 
 ![Reconstruction depuis BL, RPU et FEL, puis filtres, interpolation et encodage](assets/guides/fel-pipeline.svg)
 

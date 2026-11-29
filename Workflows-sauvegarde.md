@@ -24,6 +24,8 @@ Le document de workflow JSON conserve l'intégralité de l'agencement :
 Une source manquante peut être retrouvée à côté du JSON ou relocalisée manuellement.
 La session prête est sauvegardée automatiquement dans le dossier de configuration de l’application. **Reprendre la dernière session** recharge cet instantané à tout moment.
 
+Dans le Studio d'Hybridation, **Exporter la recette…** et **Importer la recette…** conservent de la même façon la sélection des pistes et les réglages d'une saison, à réappliquer sur d'autres épisodes.
+
 Voir [[Hybridation]] pour les calibrations, le studio et les limites des codecs.
 
 ## Équivalents en ligne de commande

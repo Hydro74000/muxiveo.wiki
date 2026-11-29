@@ -21,7 +21,7 @@ Muxiveo-cli encode -i film.mkv -o film.mkv --encode-preset "Films 4K" --dry-run
 | `--crop auto\|H,B,G,D`, `--resize`, `--deinterlace` | image |
 | `--denoise mvo-r2[:NIVEAU]\|nlmeans[:FORCE]\|off` | débruitage (MVO-R2 par défaut dans l'interface) |
 | `--interpolate xN\|CADENCE`, `--interpolation-preset` | interpolation MVO-RIFE |
-| `--dv copy\|off`, `--hdr10plus copy\|off`, `--bake-fel`, `--tonemap [ALGO]` | HDR dynamique, couche FEL, tone mapping |
+| `--dv copy\|off`, `--hdr10plus copy\|generate\|off`, `--bake-fel`, `--tonemap [ALGO]` | HDR dynamique (`generate` : HDR10+ généré depuis le Dolby Vision), couche FEL, tone mapping |
 | `--audio-codec SOURCE:FLUX=CODEC[:KBPS]` | réencodage audio (répétable) |
 | `--video-track SOURCE:FLUX` | options vidéo appliquées à une seule piste |
 | `--video-set clé.pointée=valeur` | tout champ du bloc `encode` (ex. `restoration.mode=fast`) |
