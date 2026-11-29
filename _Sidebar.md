@@ -6,6 +6,14 @@
 - [[Nouveautés 5.2|Nouveautes-5.2]]
 - [[Nouveautés 5.1|Nouveautes-5.1]]
 - [♡ Soutenir Muxiveo via PayPal](https://paypal.me/muxiveo)
+- [[Tutoriel débutant : Remux|Tutoriel-debutant]]
+  - [Remux simple en 3 clics](Tutoriel-debutant#1-remux-simple-en-3-clics)
+  - [Sélection et ordre des pistes](Tutoriel-debutant#2-sélection-et-ordre-des-pistes)
+  - [Langues, titres et flags](Tutoriel-debutant#3-langues-titres-et-flags-de-pistes)
+  - [Infos TMDB](Tutoriel-debutant#4-infos-tmdb)
+  - [Chapitres](Tutoriel-debutant#5-chapitres)
+  - [Synchro audio et contraintes](Tutoriel-debutant#6-synchro-audio--offset-vs-sync-réelle-et-contraintes)
+  - [Tags et pièces jointes](Tutoriel-debutant#7-tags-et-pièces-jointes)
 - [[Choisir son workflow|Choisir-son-workflow]]
 - [[Encodage vidéo et HDR|Encodage-video-et-HDR]]
 - [[HDR Studio|HDR-Studio]]

@@ -21,6 +21,8 @@ Muxiveo est un logiciel libre et open source (licence GNU GPLv3) permettant de p
 
 ## Commencer
 
+> **Nouveau sur Muxiveo ?** Suivez le **[[Tutoriel débutant : le remux (panneau Conteneur)|Tutoriel-debutant]]** (pas-à-pas illustré : pistes, flags, TMDB, chapitres, synchro audio, tags et pièces jointes).
+
 Installez Muxiveo en suivant [[Installation]], puis vérifiez les outils dans le **Tableau de bord**. Le guide [[Choisir son workflow|Choisir-son-workflow]] vous oriente selon le résultat souhaité.
 
 **Conteneur** choisit ce que le MKV conservera ; **Encodage** définit le traitement de chaque piste. Garder la vidéo en **Copy** évite sa recompression. Recadrer, débruiter, interpoler ou reconstruire le FEL demande un réencodage.
@@ -43,6 +45,7 @@ _HDR Studio affiche les courbes et les contrôles HDR. Exemple avec données de 
 
 ## Navigation
 
+- [[Tutoriel débutant|Tutoriel-debutant]]
 - [[Choisir son workflow|Choisir-son-workflow]]
 - [[Installation]]
 - [[Interface et usage|Interface-et-usage]]

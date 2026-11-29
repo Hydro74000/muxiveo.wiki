@@ -1,6 +1,6 @@
 # Choisir son workflow
 
-Partez du résultat souhaité pour choisir le panneau et le guide adaptés.
+Partez du résultat souhaité pour choisir le panneau et le guide adaptés. Si vous ouvrez Muxiveo pour la première fois, commencez par le **[[Tutoriel débutant|Tutoriel-debutant]]** illustré étape par étape.
 
 ![Trois choix : conserver l’image, la réencoder ou corriger ses métadonnées](assets/guides/workflow-choice.svg)
 
