@@ -3,8 +3,6 @@
 - [[Accueil|Home]]
   - [Vue rapide](Home#vue-rapide)
   - [Fonctionnalités documentées](Home#fonctionnalités-documentées)
-- [[Nouveautés 5.2|Nouveautes-5.2]]
-- [[Nouveautés 5.1|Nouveautes-5.1]]
 - [♡ Soutenir Muxiveo via PayPal](https://paypal.me/muxiveo)
 - [[Tutoriel débutant : Remux|Tutoriel-debutant]]
   - [Remux simple en 3 clics](Tutoriel-debutant#1-remux-simple-en-3-clics)
